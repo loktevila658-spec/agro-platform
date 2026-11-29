@@ -85,7 +85,7 @@ test('Weather/GDD real PostGIS owners, provider failures, immutable reproduction
     Object.assign(process.env,{ORG_BOOTSTRAP_TOKEN:randomUUID(),ORG_BOOTSTRAP_ACTOR_ID:subjectId,ORG_BOOTSTRAP_TENANT_IDS:tenantId,ORG_BOOTSTRAP_PERMISSIONS:'org.hierarchy.read'});
     await pool.query("INSERT INTO org.tenant(id,code,name,timezone,created_by) VALUES($1,'WEATHER-A','Fixture','UTC',$2)",[tenantId,subjectId]);
     await pool.query("INSERT INTO org.organization(id,tenant_id,code,name,organization_type,created_by) VALUES($1,$2,'WEATHER-ORG','Fixture','FARM',$3)",[organizationId,tenantId,subjectId]);
-    await pool.query("INSERT INTO org.site(id,tenant_id,organization_id,code,name,site_type,timezone,created_by) VALUES($1,$2,$3,'WEATHER-SITE','Fixture','FIELD','Europe/Moscow',$4)",[siteId,tenantId,organizationId,subjectId]);
+    await pool.query("INSERT INTO org.site(id,tenant_id,organization_id,code,name,site_type,timezone,created_by) VALUES($1,$2,$3,'WEATHER-SITE','Fixture','FARM','Europe/Moscow',$4)",[siteId,tenantId,organizationId,subjectId]);
     let farmAllowed=true,gisAllowed=true,weatherAllowed=true,providerAllowed=true;
     const farmRegistry=new FarmRegistry(),gisRegistry=new GisRegistry(),landRegistry=new LandRegistry();
     farmRegistry.installPolicy(async a=>farmAllowed&&a.subjectId===subjectId);gisRegistry.installPolicy(async()=>gisAllowed);landRegistry.installPolicy(async()=>true);

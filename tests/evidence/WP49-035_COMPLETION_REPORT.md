@@ -201,3 +201,10 @@ a fixed fixture-only bootstrap token literal (not a real credential). The test n
 generates an ephemeral token at runtime; scanner/acceptance rules unchanged. This run
 is not final acceptance evidence. Subsequent review added a cumulative1MiB GDD evidence
 bound and current-freshness read test; final exact-head CI must cover those changes.
+
+Second workflow_dispatch [46280263292](https://github.com/loktevila658-spec/agro-platform/actions/runs/46280263292)
+on4327511 observed real schema21 Migration/Runtime and Typecheck/Contract/Lint SUCCESS.
+Unit reached API tests and found an invalid fixture Site type FIELD; the existing Org
+contract allows FARM for this fixture. Corrected fixture to FARM; no schema/validation
+rule or acceptance assertion changed. This unsuccessful/superseded run is not PASS
+evidence. Local security baseline10/10 and secret scan969 files/zero findings PASS.
