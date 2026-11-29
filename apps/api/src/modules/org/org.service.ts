@@ -105,6 +105,17 @@ export class OrgService implements OnModuleDestroy {
     return actorId;
   }
 
+  /** Owner query for the business calendar. Explicit Site when linked, otherwise Tenant default. */
+  async calendarReferenceInTransaction(tx:PoolClient,tenantId:string,organizationId:string,siteId:string|undefined,context:OrgRequestContext):Promise<{timezone:string;source:string;sourceId:string;fingerprint:string}>{
+    this.authorize(context,'org.hierarchy.read',{kind:'tenant',tenantId});requireUuid(tenantId,'tenantId');requireUuid(organizationId,'organizationId');
+    if(siteId!==undefined)requireUuid(siteId,'siteId');
+    const r=siteId===undefined?await tx.query('SELECT t.id,t.timezone FROM org.tenant t JOIN org.organization o ON o.tenant_id=t.id WHERE t.id=$1 AND o.id=$2 FOR SHARE OF t,o',[tenantId,organizationId]):await tx.query('SELECT id,timezone FROM org.site WHERE tenant_id=$1 AND organization_id=$2 AND id=$3 FOR SHARE',[tenantId,organizationId,siteId]);
+    if(!r.rowCount)throw new NotFoundException('Organization calendar unavailable');
+    const value={timezone:r.rows[0].timezone as string,source:siteId===undefined?'org.tenant':'org.site',sourceId:r.rows[0].id as string};
+    try{new Intl.DateTimeFormat('en',{timeZone:value.timezone}).format(0);}catch{throw new BadRequestException('Organization timezone invalid');}
+    return {...value,fingerprint:createHash('sha256').update(stableJson(value)).digest('hex')};
+  }
+
   async readHierarchy(tenantIdInput: string, context: OrgRequestContext): Promise<Record<string, unknown>> {
     this.authorize(context, 'org.hierarchy.read', { kind: 'tenant', tenantId: tenantIdInput });
     const tenantId = requireUuid(tenantIdInput, 'tenantId');

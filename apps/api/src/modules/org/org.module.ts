@@ -9,6 +9,7 @@ import { ORG_POOL } from './org.tokens';
 @Module({
   imports: [PermissionsModule],
   controllers: [OrgController],
+  exports: [OrgService],
   providers: [
     {
       provide: ORG_POOL,
