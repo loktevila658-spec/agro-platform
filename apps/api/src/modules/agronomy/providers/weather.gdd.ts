@@ -5,6 +5,7 @@ import { dates, fail, localDate, time, validatePolicy } from './weather.validati
 export function calculateGdd(inputs:StoredWeather[],policy:GddPolicy,from:string,to:string,evaluatedAt:string){
  validatePolicy(policy,policy.fieldSeasonId);time(evaluatedAt);const period=dates(from,to);
  if(!Array.isArray(inputs)||!inputs.length||inputs.length>1000||new Set(inputs.map(r=>r.id)).size!==inputs.length)fail('MISSING_INPUT');
+ if(Buffer.byteLength(JSON.stringify(inputs))>1048576)fail('INPUT_SIZE');
  const byDay=new Map<string,{min:number;max:number;snapshotId:string;runAt:string;minAt:string;maxAt:string}>();
  for(const r of inputs){
   const s=r.snapshot,d=s.data;

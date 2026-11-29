@@ -85,7 +85,7 @@ export class WeatherService implements OnModuleDestroy {
  });}
  calculate(actor:WeatherActor,input:Calculate,c:WeatherCommand){return this.command(actor,'weather.calculate',input,c,async(tx,a,d,ctx,context,p,now)=>{
   keys(d,['organizationId','fieldSeasonId','reason','snapshotIds','from','to']);date(d.from);date(d.to);if(d.from<context.startDate||d.to>context.endDate||!Array.isArray(d.snapshotIds)||!d.snapshotIds.length||d.snapshotIds.length>1000||new Set(d.snapshotIds).size!==d.snapshotIds.length)fail('INPUT');
-  const inputs=[];for(const key of d.snapshotIds){id(key);const row=await this.snapshotInTransaction(tx,a,d.organizationId,d.fieldSeasonId,key);if((await tx.query('SELECT id FROM weather.correction WHERE tenant_id=$1 AND old_id=$2',[a.tenantId,key])).rowCount)fail('SUPERSEDED_INPUT');inputs.push(row);}
+  const inputs=[];let bytes=0;for(const key of d.snapshotIds){id(key);const row=await this.snapshotInTransaction(tx,a,d.organizationId,d.fieldSeasonId,key);bytes+=Buffer.byteLength(JSON.stringify(row));if(bytes>1048576)fail('INPUT_SIZE');if((await tx.query('SELECT id FROM weather.correction WHERE tenant_id=$1 AND old_id=$2',[a.tenantId,key])).rowCount)fail('SUPERSEDED_INPUT');inputs.push(row);}
   const result=calculateGdd(inputs,p,d.from,d.to,now),key=uuidv7(),data={id:key,fieldSeasonId:d.fieldSeasonId,context,...result};
   await tx.query('INSERT INTO weather.calculation(tenant_id,id,organization_id,field_season_id,policy_id,policy_version,policy_hash,result) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[a.tenantId,key,d.organizationId,d.fieldSeasonId,p.id,p.version,fingerprint(p),data]);
   for(const r of inputs)await tx.query('INSERT INTO weather.calculation_input(tenant_id,calculation_id,snapshot_id) VALUES($1,$2,$3)',[a.tenantId,key,r.id]);

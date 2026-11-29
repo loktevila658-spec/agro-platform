@@ -144,8 +144,7 @@ approved test configurations, not production crop thresholds.
 Local dependency installation initially timed out; offline filtered installation could
 not complete metadata policy validation. A subsequent online API-only frozen-lockfile
 installation passed supply-chain validation and installed without tracked dependency
-changes. API TypeScript compile PASS. Local targeted38/38 and architecture/contracts34/34
-PASS before final additional edge fixtures; final counts are recorded below when run.
+changes. API TypeScript compile PASS. Local final targeted40/40 and architecture/contracts34/34 PASS, zero skips.
 Canonical generation/drift check PASS. Docker engine probe and real weather integration
 attempt failed at image build: daemon unavailable at the configured Unix socket, before
 database startup. No local real-DB/migration/runtime PASS claimed. Hosted unchanged CI
@@ -192,3 +191,13 @@ No physical source coverage claim beyond supplied spatial metadata/centroid samp
 DONE/next-WP unlock remains pending observed final gates/merge/closeout. WP036 not started.
 Exact PR/head/merge/run evidence will be recorded after observation, without claiming
 future checks or creating an indefinite report-self-hash rewrite loop.
+
+## Hosted execution history
+
+First workflow_dispatch [46280043035](https://github.com/loktevila658-spec/agro-platform/actions/runs/46280043035)
+on9189e77dcc9b751ccf700343d7e8e6431486f807 observed Typecheck/Contract/Lint/Migration/Runtime SUCCESS.
+Unit failed before API tests because the unchanged repository secret scanner flagged
+a fixed fixture-only bootstrap token literal (not a real credential). The test now
+generates an ephemeral token at runtime; scanner/acceptance rules unchanged. This run
+is not final acceptance evidence. Subsequent review added a cumulative1MiB GDD evidence
+bound and current-freshness read test; final exact-head CI must cover those changes.

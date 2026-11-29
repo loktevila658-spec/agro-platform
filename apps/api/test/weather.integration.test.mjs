@@ -82,7 +82,7 @@ test('Weather/GDD real PostGIS owners, provider failures, immutable reproduction
 
     const tenantId=randomUUID(),otherTenant=randomUUID(),subjectId=randomUUID(),organizationId=randomUUID(),siteId=randomUUID();
     const actor={tenantId,subjectId};
-    Object.assign(process.env,{ORG_BOOTSTRAP_TOKEN:'wp035-ephemeral-fixture-only',ORG_BOOTSTRAP_ACTOR_ID:subjectId,ORG_BOOTSTRAP_TENANT_IDS:tenantId,ORG_BOOTSTRAP_PERMISSIONS:'org.hierarchy.read'});
+    Object.assign(process.env,{ORG_BOOTSTRAP_TOKEN:randomUUID(),ORG_BOOTSTRAP_ACTOR_ID:subjectId,ORG_BOOTSTRAP_TENANT_IDS:tenantId,ORG_BOOTSTRAP_PERMISSIONS:'org.hierarchy.read'});
     await pool.query("INSERT INTO org.tenant(id,code,name,timezone,created_by) VALUES($1,'WEATHER-A','Fixture','UTC',$2)",[tenantId,subjectId]);
     await pool.query("INSERT INTO org.organization(id,tenant_id,code,name,organization_type,created_by) VALUES($1,$2,'WEATHER-ORG','Fixture','FARM',$3)",[organizationId,tenantId,subjectId]);
     await pool.query("INSERT INTO org.site(id,tenant_id,organization_id,code,name,site_type,timezone,created_by) VALUES($1,$2,$3,'WEATHER-SITE','Fixture','FIELD','Europe/Moscow',$4)",[siteId,tenantId,organizationId,subjectId]);
@@ -91,7 +91,7 @@ test('Weather/GDD real PostGIS owners, provider failures, immutable reproduction
     farmRegistry.installPolicy(async a=>farmAllowed&&a.subjectId===subjectId);gisRegistry.installPolicy(async()=>gisAllowed);landRegistry.installPolicy(async()=>true);
     const gis=new GisService(pool,gisRegistry),land=new LandService(pool,landRegistry,gis),farm=new FarmService(pool,farmRegistry,land,gis),org=new OrgService(pool);
     const ctx=(id=randomUUID())=>({idempotencyKey:id,correlationId:'wp035-fixed-scenario',causationId:'wp035-fixture'});
-    const at='2026-11-01T00:00:00.000Z',now='2026-11-04T12:00:00.000Z';
+    const at='2026-11-01T00:00:00.000Z';let now='2026-11-04T12:00:00.000Z';
     const shape={type:'Polygon',coordinates:[[[30,50],[30.01,50],[30.01,50.01],[30,50.01],[30,50]]]};
     const geometry=await gis.propose(actor,{expectedVersion:'0',geometry:shape,source:{type:'MANUAL',sourceCrs:'EPSG:4326',capturedAt:at},reason:'Fixture boundary'},ctx());
     await gis.decide(actor,{geometryId:geometry.geometryId,versionId:geometry.versionId,expectedVersion:'1',decision:'APPROVED',effectiveAt:at,reason:'Fixture approval'},ctx());
@@ -123,6 +123,7 @@ test('Weather/GDD real PostGIS owners, provider failures, immutable reproduction
       const c=ctx('first-ingestion'),r=await Promise.all([service.ingest(actor,ingest(),c),service.ingest(actor,ingest(),c)]);assert.deepEqual(r[0],r[1]);assert.equal(calls,1);original=r[0];assert.equal(original.status,'AVAILABLE');assert.equal(original.context.calendar.source,'org.site');assert.equal(original.context.calendar.timezone,'Europe/Moscow');assert.equal(original.context.location.geometryVersionId,geometry.versionId);assert.equal(original.context.fieldSeason.fieldRevisionId,field.revisionId);assert.equal(original.context.startDate,'2026-09-01');
       const again=await service.ingest(actor,ingest(),ctx());assert.equal(again.records[0].snapshotId,original.records[0].snapshotId);assert.equal((await counts()).snapshots,'1');
       const stored=await service.read(actor,organizationId,fieldSeasonId,'snapshot',original.records[0].snapshotId);assert.equal(stored.snapshot.sourceHash,'a'.repeat(64));assert.equal(stored.snapshot.retrievedAt,now);
+      const previousNow=now;now='2026-12-01T12:00:00.000Z';assert.equal((await service.read(actor,organizationId,fieldSeasonId,'snapshot',stored.id)).currentFreshness.state,'STALE');now=previousNow;
       await assert.rejects(service.ingest(actor,ingest({reason:'changed'}),c),/IDEMPOTENCY/);
       sourceHash='b'.repeat(64);const before=await counts();await assert.rejects(service.ingest(actor,ingest(),ctx()),/DUPLICATE_CONFLICT/);assert.deepEqual(await counts(),before);sourceHash='a'.repeat(64);
     });

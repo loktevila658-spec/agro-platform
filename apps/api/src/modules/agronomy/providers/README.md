@@ -123,6 +123,8 @@ Real PostGIS scenarios exercise Farm/GIS/Org owner binding, persistence/restart,
 concurrency, duplicate/out-of-order/conflicting evidence, missing/provider errors,
 timeout/revocation, permissions/tenants, correction/reproduction, policy-version
 change, rollback at each persistence boundary and actual outbox/inbox retry/replay.
+Combined GDD input evidence is capped at1MiB, including context, before calculation;
+per-snapshot reads stop as soon as the cumulative limit is exceeded.
 Core offline/mobile regressions remain required; no new client capture/sync/UI
 is part of this provider service. There is no physical-device or live weather
 vendor certification or production configuration/deployment claim.
