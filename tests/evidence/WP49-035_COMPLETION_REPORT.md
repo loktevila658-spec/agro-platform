@@ -1,10 +1,12 @@
 # WP49-035 Completion Report — Weather/GDD provider
 
-Date: 2026-11-29 Europe/Moscow. Baseline main `44a14ae820a2f127d8ba9c243fca1a1ad884200f`.
+Implementation: 2026-11-29; evidence reconciliation: 2026-12-03 Europe/Moscow. Baseline main `44a14ae820a2f127d8ba9c243fca1a1ad884200f`.
 Branch `codex/wp49-035`, isolated initially clean `/private/tmp/agro-wp49-035`.
-Status: IN PROGRESS. G12/DONE requires observed exact final-head checks, clear findings,
-ordinary merge, exact merge-SHA push CI and completed CR95 closeout. Unobserved gates
-below remain pending. No independent review or production integration claimed.
+Status: IMPLEMENTATION ACCEPTED by exact executable CI below. Final G12/DONE activates
+only after this report head required checks, clear findings, ordinary merge, exact
+merge-SHA push CI and completed CR95 closeout. Those final publication/merge IDs are
+recorded in CR95 after observation, without a self-referential report-hash rewrite.
+Self-review only; no production integration or unobserved merge result claimed.
 
 ## Authority and G0
 
@@ -148,7 +150,7 @@ changes. API TypeScript compile PASS. Local final targeted40/40 and architecture
 Canonical generation/drift check PASS. Docker engine probe and real weather integration
 attempt failed at image build: daemon unavailable at the configured Unix socket, before
 database startup. No local real-DB/migration/runtime PASS claimed. Hosted unchanged CI
-must supply every applicable real-infrastructure gate. No repeated Docker retry loop.
+supplies the observed real-infrastructure acceptance below. No repeated Docker retry loop.
 
 Self-review covered full diff, strict approved-path matrix, owner SQL boundaries,
 source/version/units/date/calendar binding, durable correction/reproduction, current
@@ -159,21 +161,21 @@ read, exact context revalidation after await, profile binding and unused/duplica
 rejection. No independent reviewer or gate waiver claimed. Final PR findings/protection
 and exact-head checks remain required before merge.
 
-| Gate | Observed status before first hosted run |
+| Gate | Accepted evidence and final activation condition |
 |---|---|
-| G0 | PASS — exact dependencies, compatible baseline, direct pre-code scope/policy approval |
-| G1 | PARTIAL — API compile/architecture PASS; hosted workspace checks pending |
-| G2 | PENDING — migration/schema21 unit assertions PASS, real clean/repeated DB pending |
-| G3 | PARTIAL — targeted units PASS, full hosted regression pending |
-| G4 | PENDING — local Docker unavailable; hosted real PostGIS/Compose required |
-| G5 | PASS local canonical events/codegen/drift and retained public HTTP contracts; hosted final-head pending |
-| G6 | PENDING — atomic failure/inbox/retry fixtures require hosted DB |
-| G7 | PARTIAL — registry/catalog negatives PASS; real owner/current/tenant fixtures pending |
-| G8 | N/A new client workflow; unchanged offline/mobile regression pending |
-| G9 | PENDING — immutable lineage/reproduction unit PASS, real persistence pending |
-| G10 | PENDING — golden formula unit PASS; deterministic real-DB scenario pending |
-| G11 | PENDING — validation/resource/security units PASS; full hosted security/runtime regression pending |
-| G12 | PENDING — final exact-head review/CI, ordinary merge, exact push CI and CR95 closeout required |
+| G0 | PASS — exact dependency reports/CRs/merge CI/ancestry, compatible baseline, direct pre-code scope/policy approval |
+| G1 | PASS — hosted full workspace typecheck/architecture; exact32 approved paths; lint capability N/A (no configured linter) |
+| G2 | PASS — real schema21 clean/repeated/checksum/current/count/API and invalid-state migration tests; additive expand compatibility |
+| G3 | PASS — local targeted40/40; hosted API251/251, contracts20/20, config17/17, connectors2/2, root15/15, migration units13/13; zero skipped acceptance |
+| G4 | PASS — actual PostGIS owner/persistence/restart scenarios, real migration and production Compose runtime plus retained infrastructure regressions |
+| G5 | PASS — canonical events/catalog/codegen/drift and backward contracts; public HTTP/OpenAPI unchanged |
+| G6 | PASS — atomic snapshot/result/audit/outbox/receipt rollback and actual inbox retry/replay;19 accepted weather mutations delivered once |
+| G7 | PASS — default/current/revoked-on-replay/provider-after-await/tenant/org/Farm/GIS/Org/cloud negatives |
+| G8 | PASS applicable retained Flutter73/73/native9/9 offline regressions and persisted snapshot read without provider; new client workflow N/A |
+| G9 | PASS — immutable original source/policy/context/history, exact FK input provenance, reasoned correction and unchanged reproducible prior GDD |
+| G10 | PASS — seven real PostGIS deterministic subscenarios and golden formula/date/DST/unit/missing/stale cases; fixture GDD4->10->20 |
+| G11 | PASS — unchanged security/secret scanner, cumulative input/resource validation, full runtime/mobile regression; no new SLA or physical-device certification |
+| G12 | PENDING at report preparation; activates PASS only after exact report-head required checks/clear findings, ordinary merge, exact merge-push all8 SUCCESS and completed CR95 closeout are observed and recorded there |
 
 ## Limitations and unlock
 
@@ -184,11 +186,12 @@ certification. No FieldSeason/geometry/operational fact mutation, weather risk, 
 recommendation, phenology, satellite/remote sensing or WP036+. Production composition
 must install approved policies and current permissions; absence fails closed while
 manual agronomy remains usable. Bound1000 snapshots/1MiB provider payload,10000 variables,
-1000 calculation inputs,3660 calendar dates,30 conversions,30s provider read cap,5s DB
+1000 calculation inputs/cumulative1MiB evidence,3660 calendar dates,30 conversions,30s provider read cap,5s DB
 statement timeout and pool5 are resource bounds, not invented agronomy semantics/SLA.
 No physical source coverage claim beyond supplied spatial metadata/centroid sampling.
 
-DONE/next-WP unlock remains pending observed final gates/merge/closeout. WP036 not started.
+Implementation is accepted by the exact executable CI below. Final DONE requires
+observed G12 activation conditions and completed CR95 closeout. WP036 not started.
 Exact PR/head/merge/run evidence will be recorded after observation, without claiming
 future checks or creating an indefinite report-self-hash rewrite loop.
 
@@ -208,3 +211,42 @@ Unit reached API tests and found an invalid fixture Site type FIELD; the existin
 contract allows FARM for this fixture. Corrected fixture to FARM; no schema/validation
 rule or acceptance assertion changed. This unsuccessful/superseded run is not PASS
 evidence. Local security baseline10/10 and secret scan969 files/zero findings PASS.
+
+## Exact executable acceptance and final publication verification
+
+[PR96](https://github.com/loktevila658-spec/agro-platform/pull/96), executable head
+`cc806cba00cfd37a5a1643a0b4baac773a05643a`, exact pull_request
+[run46280713656](https://github.com/loktevila658-spec/agro-platform/actions/runs/46280713656),
+attempt2: overall SUCCESS, all8 latest jobs individually SUCCESS. Exact SHA/event/run
+metadata independently verified again on2026-12-03. Live main remains the baseline.
+
+Attempt1 passed Unit/API251/251 without skips, Typecheck, Contract, Migration, Runtime
+and Lint. Mobile passed Flutter73 and7 native tests, then hung after installation of
+the unchanged QR test APK before test startup. The existing50-minute job timeout
+cancelled it and aggregate failed; no merge/PASS claimed. Logs inspected before one
+targeted retry on the identical SHA, without workflow/timeout/test changes. Attempt2
+Mobile completed Flutter73/73 and native9/9. Native enqueue P95=16ms; retained scouting
+metadata P95<=250ms. These are CI emulator measurements, not physical-device certification.
+Six previously successful gates were retained by GitHub's retry; latest attempt lists
+all8 jobs SUCCESS, including the rerun Mobile and required aggregate.
+
+Successful real-DB Unit emitted:
+`{"scenario":"WP49-035-weather-gdd","clock":"2026-11-04T12:00:00.000Z","formula":"daily-minmax-positive-excess/1","originalGdd":4,"correctedGdd":10,"changedPolicyGdd":20,"immutableInputs":true,"atomicRollback":true,"events":19}`.
+Values come from explicit fixture policies, not production crop thresholds.
+
+All32 remote PR blobs matched reviewed local executable HEAD. Reviews/threads and
+conversation findings were empty before final evidence update; final checks are
+repeated immediately before merge. Strict required CI quality gates, enforce-admins
+and conversation-resolution protection stay unchanged. No reviewer approval is
+required by current protection; no independent approval is claimed. No auto-merge,
+admin/force/bypass or weakened test. Final report-only changes from the accepted
+executable are confined to this already approved evidence path. All required checks
+must pass again on that exact head. Its exact SHA/run, ordinary merge parents/tree/live
+main, exact merge-push CI and completed CR95 closure are recorded in the CR after
+observation. This avoids claiming future results or an indefinite report-self-hash loop.
+
+The November29 temporary clone was removed during the interruption. On December3 it
+was restored from the published exact branch head; clean status, unchanged live main,
+remote PR/CR approval, exact accepted CI and all approved paths were rechecked. The
+original dirty checkout remains untouched. No implementation or specification scope
+changed during evidence reconciliation. WP036 is not started.
