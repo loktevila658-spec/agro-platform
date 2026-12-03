@@ -1,6 +1,6 @@
 import type { PoolClient } from 'pg';
 
-export type EventSource = 'org' | 'identity' | 'master-data' | 'gis' | 'land' | 'farm' | 'tasks' | 'identity-tags' | 'agronomy' | 'agronomy-actual' | 'scouting';
+export type EventSource = 'org' | 'identity' | 'master-data' | 'gis' | 'land' | 'farm' | 'tasks' | 'identity-tags' | 'agronomy' | 'agronomy-actual' | 'scouting' | 'weather';
 
 export interface DomainEvent {
   id: string;

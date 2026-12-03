@@ -251,3 +251,19 @@ permissions:
     effect: allow
     scope: tenant
     description: Scouting create-work; current explicit organization-scoped policy required.
+  - action: weather.view
+    effect: allow
+    scope: tenant
+    description: Explicit current scoped weather policy; no default grant.
+  - action: weather.ingest
+    effect: allow
+    scope: tenant
+    description: Explicit current scoped weather policy; no default grant.
+  - action: weather.correct
+    effect: allow
+    scope: tenant
+    description: Explicit current scoped weather policy; no default grant.
+  - action: weather.calculate
+    effect: allow
+    scope: tenant
+    description: Explicit current scoped weather policy; no default grant.

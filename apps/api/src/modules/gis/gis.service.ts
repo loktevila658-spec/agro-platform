@@ -92,6 +92,12 @@ export class GisService implements OnModuleDestroy {
   }catch(e){await tx.query('ROLLBACK TO SAVEPOINT gis_version_query').catch(()=>undefined);await tx.query('RELEASE SAVEPOINT gis_version_query').catch(()=>undefined);throw e;}
  }
  /** Resolve an approved effective operational version through the geometry owner. */
+ /** Exact approved pinned geometry, versioned weather sampling; no canonical geometry mutation. */
+ async weatherCentroidInTransaction(tx:PoolClient,actor:GisActor,versionId:string):Promise<{point:[number,number];geometryVersionId:string;method:string}>{
+  actor=Object.freeze({...actor});await this.registry.authorize(actor,'gis.read');id(versionId);
+  const r=await tx.query(`SELECT ST_X(ST_Centroid(v.geometry)) AS longitude,ST_Y(ST_Centroid(v.geometry)) AS latitude FROM gis.geometry_version v WHERE v.tenant_id=$1 AND v.id=$2 AND EXISTS(SELECT 1 FROM gis.geometry_decision d WHERE d.tenant_id=v.tenant_id AND d.version_id=v.id AND d.status='APPROVED')`,[actor.tenantId,versionId]);
+  if(!r.rowCount)throw Error('GIS_APPROVED_VERSION_REQUIRED');return {point:[r.rows[0].longitude,r.rows[0].latitude],geometryVersionId:versionId,method:'gis.centroid/1'};
+ }
  async approvedVersionInTransaction(tx:PoolClient,actor:GisActor,versionId:string,asOf:string):Promise<Record<string,unknown>>{
   actor=Object.freeze({...actor});
   if(!timestamp(asOf))throw Error('GIS_INVALID_AS_OF');

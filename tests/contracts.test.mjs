@@ -207,5 +207,8 @@ test('event catalog preserves WP49-011 organization events and appends the DOC19
     {"name":"agronomy.operation.rejected","version":"1.0.0","producer":"agronomy-actual"},
     {"name":"agronomy.operation.corrected","version":"1.0.0","producer":"agronomy-actual"},
     {"name":"scouting.observation.changed","version":"1.0.0","producer":"scouting"},
+    {"name":"weather.ingestion.completed","version":"1.0.0","producer":"weather"},
+    {"name":"weather.gdd.calculated","version":"1.0.0","producer":"weather"},
+    {"name":"weather.snapshot.superseded","version":"1.0.0","producer":"weather"},
   ]);
 });
