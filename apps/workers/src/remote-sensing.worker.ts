@@ -50,12 +50,17 @@ export function validateWindows(j:RemoteJob,b:RasterWindows){
 }
 const RASTER_SCRIPT=String.raw`
 import sys,json,math,statistics,resource
+phase='INIT'
+def diagnostic(kind,value,tb):
+ sys.stderr.write('RS_RASTER_STAGE:'+phase+':'+kind.__name__)
+sys.excepthook=diagnostic
 resource.setrlimit(resource.RLIMIT_AS,(768*1024*1024,768*1024*1024))
 resource.setrlimit(resource.RLIMIT_CPU,(20,20))
 from osgeo import ogr,osr,gdal
 import numpy as np
 gdal.UseExceptions()
 x=json.load(sys.stdin);j=x['job'];b=x['windows'];p=j['profile']['processing'];r=p['resolutionM'];ox,oy=b['grid']['origin']
+phase='GEOMETRY'
 src=osr.SpatialReference();src.ImportFromEPSG(4326);src.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
 dst=osr.SpatialReference();assert dst.SetFromUserInput(p['crs'])==0;dst.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
 assert dst.IsProjected() and abs(dst.GetLinearUnits()-1)<1e-12
@@ -64,8 +69,10 @@ f=ogr.CreateGeometryFromJson(json.dumps(j['context']['geometry']['geometry']));s
 assert f and s and f.IsValid() and s.IsValid()
 t=osr.CoordinateTransformation(src,dst);f.Transform(t);s.Transform(t)
 aoi=f.Intersection(s);assert aoi and not aoi.IsEmpty()
+phase='GRID'
 xmin,xmax,ymin,ymax=f.GetEnvelope();c0=math.floor((xmin-ox)/r);c1=math.ceil((xmax-ox)/r);r0=math.floor((oy-ymax)/r);r1=math.ceil((oy-ymin)/r)
 w=c1-c0;h=r1-r0;assert 0<w*h<=p['maxPixels']
+phase='WINDOWS'
 seen=set();samples={}
 for tile in b['windows']:
  assert c0<=tile['x'] and r0<=tile['y'] and tile['x']+tile['width']<=c1 and tile['y']+tile['height']<=r1
@@ -89,6 +96,7 @@ def calc(v):
  else:
   a,z={'NDVI':('NIR','RED'),'GNDVI':('NIR','GREEN'),'NDRE':('NIR','RED_EDGE'),'NDMI':('NIR','SWIR1'),'NDWI_GREEN_NIR':('GREEN','NIR'),'NBR':('NIR','SWIR2')}[kind];top=v[a]-v[z];bottom=v[a]+v[z]
  return None if bottom==0 else top/bottom
+phase='SAMPLES'
 vals=[];inside=0;missing=0;mask=np.zeros((h,w),dtype=np.uint8)
 for row in range(r0,r1):
  for col in range(c0,c1):
@@ -114,6 +122,7 @@ coverage=len(vals)/inside*100 if inside else 0
 status='CALCULATED' if vals and coverage>=p['minValidPixelPercent'] else ('LOW_COVERAGE' if vals else 'UNCALCULATED')
 code=None if vals else 'NO_VALID_PIXELS'
 if missing:status='UNCALCULATED';code='MISSING_TILES';vals=[];mask[:]=0
+phase='POLYGONIZE'
 geom=None
 if vals:
  ds=gdal.GetDriverByName('MEM').Create('',w,h,1,gdal.GDT_Byte);ds.SetGeoTransform((ox+c0*r,r,0,oy-r0*r,0,-r));ds.SetProjection(dst.ExportToWkt());ds.GetRasterBand(1).WriteArray(mask)
@@ -127,6 +136,7 @@ if vals:
   if isinstance(v,list):return 1 if v and isinstance(v[0],(int,float)) else sum(vertices(t) for t in v)
   return 0
  assert vertices(geom['coordinates'])<=5000
+phase='OUTPUT'
 mean=statistics.fmean(vals) if vals else None
 out={'status':status,'code':code,'mean':mean,'median':statistics.median(vals) if vals else None,'reportedMean':math.floor(mean/0.001+0.5)*0.001 if mean is not None else None,'validPixelPercent':coverage,'validPixelCount':len(vals),'fieldPixelCount':inside,'missingPixelCount':missing,'validGeometry':geom,'engine':{'algorithm':'raster-indices/1','gdal':gdal.VersionInfo(),'sampling':'CENTER_INTERSECTS'}}
 json.dump(out,sys.stdout,allow_nan=False,separators=(',',':'))
@@ -134,14 +144,14 @@ json.dump(out,sys.stdout,allow_nan=False,separators=(',',':'))
 export async function processWindows(job:RemoteJob,windows:RasterWindows,python='/usr/bin/python3'):Promise<Record<string,any>>{
  validateWindows(job,windows);
  return new Promise((resolve,rejectPromise)=>{
-  const child=spawn(python,['-I','-c',RASTER_SCRIPT],{stdio:['pipe','pipe','pipe'],env:{PATH:'/usr/bin:/bin',PYTHONNOUSERSITE:'1',OPENBLAS_NUM_THREADS:'1',OMP_NUM_THREADS:'1'}});
-  let out='',bytes=0,done=false;
+  const child=spawn(python,['-I','-c',RASTER_SCRIPT],{stdio:['pipe','pipe','pipe'],env:{PATH:'/usr/bin:/bin',PYTHONNOUSERSITE:'1',PROJ_NETWORK:'OFF',OPENBLAS_NUM_THREADS:'1',OMP_NUM_THREADS:'1'}});
+  let out='',diagnostic='',bytes=0,done=false;
   const finish=(error?:Error,result?:Record<string,any>)=>{if(done)return;done=true;clearTimeout(timer);error?rejectPromise(error):resolve(result!);};
   const timer=setTimeout(()=>{child.kill('SIGKILL');finish(new RasterFailure('RASTER_TIMEOUT',true));},job.profile.timeoutMs);
   child.on('error',()=>finish(new RasterFailure('RASTER_RUNTIME_UNAVAILABLE',false)));
   child.stdout.on('data',(d:Buffer)=>{bytes+=d.length;if(bytes>2097152){child.kill('SIGKILL');finish(new RasterFailure('RASTER_OUTPUT_LIMIT',false));}else out+=d.toString();});
-  child.stderr.on('data',()=>undefined);child.stdin.on('error',()=>undefined);
-  child.on('close',code=>{if(code!==0)return finish(new RasterFailure('RASTER_INVALID',false));try{const result=JSON.parse(out);if(!['CALCULATED','LOW_COVERAGE','UNCALCULATED'].includes(result.status)||typeof result.validPixelPercent!=='number'||!Number.isFinite(result.validPixelPercent))return finish(new RasterFailure('RASTER_INVALID',false));finish(undefined,result);}catch{finish(new RasterFailure('RASTER_INVALID',false));}});
+  child.stderr.on('data',(d:Buffer)=>{if(diagnostic.length<512)diagnostic+=d.toString().slice(0,512-diagnostic.length);});child.stdin.on('error',()=>undefined);
+  child.on('close',code=>{if(code!==0){const stage=diagnostic.match(/RS_RASTER_STAGE:(INIT|GEOMETRY|GRID|WINDOWS|SAMPLES|POLYGONIZE|OUTPUT):(AssertionError|RuntimeError|ImportError|MemoryError|KeyError|TypeError|ModuleNotFoundError)/);return finish(new RasterFailure(stage?'RASTER_INVALID_'+stage[1]+'_'+stage[2]:'RASTER_INVALID',false));}try{const result=JSON.parse(out);if(!['CALCULATED','LOW_COVERAGE','UNCALCULATED'].includes(result.status)||typeof result.validPixelPercent!=='number'||!Number.isFinite(result.validPixelPercent))return finish(new RasterFailure('RASTER_INVALID',false));finish(undefined,result);}catch{finish(new RasterFailure('RASTER_INVALID',false));}});
   child.stdin.end(JSON.stringify({job,windows}));
  });
 }

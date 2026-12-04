@@ -71,6 +71,7 @@ export class RemoteSensingService {
   keys(d,['organizationId','fieldSeasonId','reason','sceneId','baselineResultId']);id(d.sceneId);if(d.baselineResultId!==null)id(d.baselineResultId);license(p,this.provider.now(),true);
   const scene=await this.repository.scene(tx,actor,d,d.sceneId);if(await this.repository.superseded(tx,actor,d.sceneId))fail('SUPERSEDED_SCENE');
   if(fingerprint(scene.context)!==fingerprint(context)||scene.snapshot.provider!==p.provider||scene.snapshot.apiVersion!==p.apiVersion||scene.snapshot.data.collection!==p.collection)fail('SCENE_CONTEXT');
+  time(context.geometry.effectiveAt);if(Date.parse(context.geometry.effectiveAt)>Date.parse(scene.snapshot.capturedAt))fail('GEOMETRY_NOT_EFFECTIVE_AT_ACQUISITION');
   const state=freshness(scene.snapshot,this.provider.now(),p.maxAgeMs),ready=prepareProcessing(p,scene.details),now=this.provider.now();
   const basis=fingerprint({processing:p.processing,geometry:context.geometry,fieldSeasonId:d.fieldSeasonId,source:[scene.snapshot.provider,scene.snapshot.apiVersion,scene.snapshot.data.collection,scene.details.processingBaseline]});
   let baseline:RsMetric|null=null;
