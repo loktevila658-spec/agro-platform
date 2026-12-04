@@ -134,6 +134,7 @@ test('Remote sensing real PostGIS owners, GDAL worker, provenance, isolation and
       assert.equal((await service.search(actor,search(),ctx())).scenes[0].id,oldScene);assert.equal((await counts()).scenes,1);
       const catalog=await service.read(actor,organizationId,fieldSeasonId,'scenes');assert.equal(catalog.items[0].context.geometry.id,geometry.versionId);assert.equal(catalog.items[0].context.fieldSeason.fieldRevisionId,field.revisionId);assert.equal(catalog.items[0].snapshot.sourceHash,'a'.repeat(64));
       batch=[snapshotFixture({externalId:'current',capturedAt:'2026-12-02T00:00:00Z'}),snapshotFixture({externalId:'old',capturedAt:'2026-12-01T00:00:00Z'})];const both=await service.search(actor,search(),ctx());assert.equal(both.scenes.length,2);currentScene=both.scenes.find(x=>x.id!==oldScene).id;
+      batch=[snapshotFixture({externalId:'old',capturedAt:'2026-12-01T00:00:00.000Z'})];batch[0].processedAt='2026-12-03T00:00:00.000Z';assert.equal((await service.search(actor,search(),ctx())).scenes[0].id,oldScene);
       const ordered=await service.read(actor,organizationId,fieldSeasonId,'scenes');assert.deepEqual(ordered.items.map(x=>x.snapshot.externalId),['old','current']);
       const before=await counts();batch=[snapshotFixture({externalId:'old',hash:'b'.repeat(64)})];await assert.rejects(service.search(actor,search(),ctx()),/DUPLICATE_CONFLICT/);assert.deepEqual(await counts(),before);
       await assert.rejects(service.search(actor,search({reason:'changed intent'}),c),/IDEMPOTENCY_CONFLICT/);
@@ -161,7 +162,7 @@ test('Remote sensing real PostGIS owners, GDAL worker, provenance, isolation and
       batch=[snapshotFixture({externalId:'unsafe'})];batch[0].data.assets[0].ref='https://invalid.example/secret';await assert.rejects(service.search(actor,search(),ctx()),/UNSAFE_ASSET/);
       batch=[snapshotFixture({externalId:'outside'})];describeMode='BAD_FOOTPRINT';await assert.rejects(service.search(actor,search(),ctx()),/FOOTPRINT/);describeMode='GOOD';
       batch=[snapshotFixture({externalId:'before-geometry',capturedAt:'2026-10-01T00:00:00Z'})];const beforeGeometry=(await service.search(actor,search({from:'2026-10-01T00:00:00Z'}),ctx())).scenes[0].id;await assert.rejects(processJob(beforeGeometry),/GEOMETRY_NOT_EFFECTIVE/);
-      const valid=structuredClone(policy);policy.license.metadataStorage=false;await assert.rejects(service.search(actor,search(),ctx()),/LICENSE/);policy=valid;
+      const valid=structuredClone(policy);policy.license.metadataStorage=false;await assert.rejects(service.search(actor,search(),ctx()),/LICENSE/);policy=structuredClone(valid);
       policy.processing.minValidPixelPercent=60;await assert.rejects(processJob(oldScene),/PROFILE_VERSION_CONFLICT/);policy=structuredClone(valid);
       now='2026-12-20T00:00:00Z';const stale=await processJob(oldScene);assert.equal(stale.status,'UNCALCULATED');assert.equal(stale.code,'STALE_OR_UNKNOWN_SCENE');assert.equal((await service.read(actor,organizationId,fieldSeasonId,'scenes')).items[0].currentFreshness.state,'STALE');now='2026-12-04T00:00:00Z';
       batch=[snapshotFixture({externalId:'missing-band'})];describeMode='MISSING_BAND';const r=await service.search(actor,search(),ctx());describeMode='GOOD';const absent=await processJob(r.scenes[0].id);assert.equal(absent.status,'UNCALCULATED');assert.equal(absent.code,'MISSING_BANDS');
@@ -173,7 +174,7 @@ test('Remote sensing real PostGIS owners, GDAL worker, provenance, isolation and
     await t.test('worker timeout abort has bounded retry and a terminal explicit uncalculated result',async()=>{
       const valid=structuredClone(policy);policy.version='timeout-profile';policy.timeoutMs=10;
       const job=await processJob(oldScene);assert.equal((await worker({failure:'TIMEOUT'})).processed,1);now='2026-12-04T00:00:00.010Z';assert.equal((await worker({failure:'TIMEOUT'})).processed,1);
-      const state=(await service.read(actor,organizationId,fieldSeasonId,'jobs',job.id)).items[0];assert.equal(state.status,'UNCALCULATED');assert.equal(state.code,'PROVIDER_TIMEOUT');assert.equal(state.attempts,2);policy=valid;now='2026-12-04T00:00:00Z';
+      const state=(await service.read(actor,organizationId,fieldSeasonId,'jobs',job.id)).items[0];assert.equal(state.status,'UNCALCULATED');assert.equal(state.code,'PROVIDER_TIMEOUT');assert.equal(state.attempts,2);policy=structuredClone(valid);now='2026-12-04T00:00:00Z';
     });
     await t.test('reasoned immutable scene supersession invalidates old queued inputs and annotates retained historical results',async()=>{
       const queued=await processJob(oldScene);batch=[snapshotFixture({externalId:'old',sourceVersion:'v2',hash:'c'.repeat(64)})];const replacement=(await service.search(actor,search(),ctx())).scenes[0].id;

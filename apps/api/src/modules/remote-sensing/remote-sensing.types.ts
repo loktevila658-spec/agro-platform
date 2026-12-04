@@ -12,10 +12,10 @@ export interface RsProfile {
  maxAgeMs:number; timeoutMs:number; maxSceneCloudPercent:number; windowAccess:'CONFIGURED'|'UNAVAILABLE';
  processing:{
   algorithmVersion:'raster-indices/1'; formula:RsFormula; formulaVersion:string;
-  bands:Record<string,{band:string;sourceResolutionM:number;scale:number;offset:number;resampling:string}>;
+  bands:Record<string,{band:string;sourceResolutionM:number;sourceCrs:string;scale:number;offset:number;resampling:string}>;
   reflectanceRange:[number,number]; expectedRange:[number,number]; soilL:number|null; rounding:number;
-  crs:string; resolutionM:number; sampling:'CENTER'; maxPixels:number;
-  mask:{version:string;band:string;sourceResolutionM:number;resampling:string;validClasses:number[];excluded:Record<'CLOUD'|'SHADOW'|'CIRRUS'|'SNOW'|'NODATA'|'SATURATED',number[]>;};
+  crs:string; resolutionM:number; gridOrigin:[number,number]; sampling:'CENTER'; maxPixels:number;
+  mask:{version:string;band:string;sourceResolutionM:number;sourceCrs:string;resampling:string;validClasses:number[];excluded:Record<'CLOUD'|'SHADOW'|'CIRRUS'|'SNOW'|'NODATA'|'SATURATED',number[]>;};
   minValidPixelPercent:number;
   anomaly:null|{algorithmVersion:'FIELD_MEAN_TEMPORAL_DELTA/1';formulaVersion:'KPI-RS-019/1';windowMs:number;dropThreshold:number;zone:'VALID_OBSERVATION_FOOTPRINT';confidence:number;confidenceRef:string;};
  };
@@ -24,7 +24,7 @@ export interface RsProfile {
 export interface SceneDetails {
  contractVersion:'remote-scene-details/1';dataset:'SENTINEL2_L2A';sourceHash:string;licenseId:string;licenseVersion:string;
  processingLevel:'L2A';processingBaseline:string;footprint:Record<string,unknown>;
- bands:{band:string;resolutionM:number}[];
+ bands:{band:string;resolutionM:number;crs:string}[];
 }
 export interface RsPolicy {
  authorize(actor:Readonly<RsActor>,action:string,organizationId:string):Promise<boolean>;

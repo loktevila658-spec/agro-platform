@@ -26,22 +26,23 @@ export function validateProfile(v:unknown):asserts v is RsProfile{
  keys(p.license,['id','version','approvalRef','termsRef','attribution','validUntil','metadataStorage','numericDerivedStorage','transientProcessing','perpetualMetadataAndNumericRetention','retention']);
  const l=p.license;for(const t of [l.id,l.version,l.approvalRef,l.termsRef,l.attribution])text(t);time(l.validUntil);
  if(['metadataStorage','numericDerivedStorage','transientProcessing','perpetualMetadataAndNumericRetention'].some(k=>typeof l[k as keyof typeof l]!=='boolean')||l.retention!=='IMMUTABLE_METADATA_NUMERIC_NO_RASTERS')fail('LICENSE_POLICY');
- keys(p.processing,['algorithmVersion','formula','formulaVersion','bands','reflectanceRange','expectedRange','soilL','rounding','crs','resolutionM','sampling','maxPixels','mask','minValidPixelPercent','anomaly']);
+ keys(p.processing,['algorithmVersion','formula','formulaVersion','bands','reflectanceRange','expectedRange','soilL','rounding','crs','resolutionM','gridOrigin','sampling','maxPixels','mask','minValidPixelPercent','anomaly']);
  const q=p.processing,f=FORMULAS[q.formula];
  if(q.algorithmVersion!=='raster-indices/1'||!f||q.formulaVersion!==f.id||q.sampling!=='CENTER'||!/^EPSG:[1-9][0-9]{2,5}$/.test(q.crs))fail('ALGORITHM_PROFILE');
  keys(q.bands,f.roles);const mapped=[];
  for(const b of Object.values(q.bands)){
-  keys(b,['band','sourceResolutionM','scale','offset','resampling']);opaque(b.band);number(b.sourceResolutionM,0.01,10000);number(b.scale,Number.MIN_VALUE,1e9);number(b.offset,-1e9,1e9);
+  keys(b,['band','sourceResolutionM','sourceCrs','scale','offset','resampling']);opaque(b.band);number(b.sourceResolutionM,0.01,10000);number(b.scale,Number.MIN_VALUE,1e9);number(b.offset,-1e9,1e9);
   if(!['NONE','NEAREST','BILINEAR','CUBIC','AVERAGE'].includes(b.resampling))fail('RESAMPLING');mapped.push(b.band);
-  if((b.sourceResolutionM!==q.resolutionM)===(b.resampling==='NONE'))fail('RESAMPLING');
+  if(!/^EPSG:[1-9][0-9]{2,5}$/.test(b.sourceCrs)||(b.resampling==='NONE'&&(b.sourceResolutionM!==q.resolutionM||b.sourceCrs!==q.crs)))fail('RESAMPLING');
  }
  if(new Set(mapped).size!==mapped.length)fail('BAND_MAPPING');
  for(const r of [q.reflectanceRange,q.expectedRange]){if(!Array.isArray(r)||r.length!==2)fail('RANGE');number(r[0],-1e9,1e9);number(r[1],-1e9,1e9);if(r[0]>=r[1])fail('RANGE');}
  if(q.formula==='SAVI')number(q.soilL,0,1e9);else if(q.soilL!==null)fail('SOIL_PARAMETER');
  if(q.rounding!==0.001)fail('ROUNDING_VERSION');number(q.resolutionM,0.01,10000);integer(q.maxPixels,1,65536);number(q.minValidPixelPercent,0,100);
+ if(!Array.isArray(q.gridOrigin)||q.gridOrigin.length!==2)fail('GRID_ORIGIN');for(const c of q.gridOrigin)number(c,-1e9,1e9);
  if(q.formula==='NDVI'&&(q.bands.NIR?.band!=='B08'||q.bands.RED?.band!=='B04'||q.resolutionM!==10))fail('SENTINEL_NDVI_PROFILE');
- keys(q.mask,['version','band','sourceResolutionM','resampling','validClasses','excluded']);text(q.mask.version);opaque(q.mask.band);number(q.mask.sourceResolutionM,0.01,10000);
- if(!['NONE','NEAREST'].includes(q.mask.resampling)||(q.mask.sourceResolutionM!==q.resolutionM)===(q.mask.resampling==='NONE'))fail('MASK_RESAMPLING');
+ keys(q.mask,['version','band','sourceResolutionM','sourceCrs','resampling','validClasses','excluded']);text(q.mask.version);opaque(q.mask.band);number(q.mask.sourceResolutionM,0.01,10000);
+ if(!/^EPSG:[1-9][0-9]{2,5}$/.test(q.mask.sourceCrs)||!['NONE','NEAREST'].includes(q.mask.resampling)||(q.mask.resampling==='NONE'&&(q.mask.sourceResolutionM!==q.resolutionM||q.mask.sourceCrs!==q.crs)))fail('MASK_RESAMPLING');
  keys(q.mask.excluded,['CLOUD','SHADOW','CIRRUS','SNOW','NODATA','SATURATED']);
  for(const a of Object.values(q.mask.excluded)){if(!Array.isArray(a)||!a.length||a.length>256||new Set(a).size!==a.length)fail('MASK_CLASSES');for(const c of a)integer(c,0,255);}
  if(!Array.isArray(q.mask.validClasses)||!q.mask.validClasses.length||q.mask.validClasses.length>256||new Set(q.mask.validClasses).size!==q.mask.validClasses.length)fail('MASK_CLASSES');
@@ -54,6 +55,6 @@ export function details(v:unknown,hash:string,p:RsProfile):asserts v is SceneDet
  keys(v,['contractVersion','dataset','sourceHash','licenseId','licenseVersion','processingLevel','processingBaseline','footprint','bands']);const d=v as unknown as SceneDetails;
  if(d.contractVersion!=='remote-scene-details/1'||d.dataset!==p.dataset||d.sourceHash!==hash||d.licenseId!==p.license.id||d.licenseVersion!==p.license.version||d.processingLevel!==p.processingLevel)fail('SCENE_BINDING');text(d.processingBaseline);
  if(!d.footprint||!['Polygon','MultiPolygon'].includes(String(d.footprint.type))||!Array.isArray(d.bands)||!d.bands.length||d.bands.length>30)fail('SCENE_DETAILS');
- const names=new Set();for(const b of d.bands){keys(b,['band','resolutionM']);opaque(b.band);number(b.resolutionM,0.01,10000);if(names.has(b.band))fail('DUPLICATE_BAND');names.add(b.band);}
+ const names=new Set();for(const b of d.bands){keys(b,['band','resolutionM','crs']);if(!/^EPSG:[1-9][0-9]{2,5}$/.test(b.crs))fail('SOURCE_CRS');opaque(b.band);number(b.resolutionM,0.01,10000);if(names.has(b.band))fail('DUPLICATE_BAND');names.add(b.band);}
  if(Buffer.byteLength(JSON.stringify(d))>1048576)fail('SIZE');
 }

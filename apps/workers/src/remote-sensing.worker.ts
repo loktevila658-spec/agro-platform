@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import type { Readable } from 'node:stream';
 import type { Pool } from 'pg';
 /** Versioned process boundary. Values are transient windows, never raster persistence. */
-export interface WindowBand {values:(number|null)[];valuesHash:string;sourceHash:string;sourceResolutionM:number;scale:number;offset:number;resampling:string;}
+export interface WindowBand {values:(number|null)[];valuesHash:string;sourceHash:string;sourceResolutionM:number;sourceCrs:string;sourceTransform:number[];scale:number;offset:number;resampling:string;}
 export interface RasterWindows {
  contractVersion:'remote-window/1';sourceHash:string;processingBaseline:string;
  grid:{crs:string;resolutionM:number;origin:[number,number];sampling:'CENTER'};
@@ -33,10 +33,10 @@ function checkJob(j:RemoteJob,now:string){
 }
 export function validateWindows(j:RemoteJob,b:RasterWindows){
  const p=j.profile.processing;
- if(!b||b.contractVersion!=='remote-window/1'||b.sourceHash!==j.scene.snapshot.sourceHash||b.processingBaseline!==j.scene.details.processingBaseline||b.grid?.crs!==p.crs||b.grid.resolutionM!==p.resolutionM||b.grid.sampling!==p.sampling||!Array.isArray(b.grid.origin)||b.grid.origin.length!==2||b.grid.origin.some(x=>!Number.isFinite(x))||!Array.isArray(b.windows)||!b.windows.length||b.windows.length>64)reject('INVALID_WINDOWS');
+ if(!b||b.contractVersion!=='remote-window/1'||b.sourceHash!==j.scene.snapshot.sourceHash||b.processingBaseline!==j.scene.details.processingBaseline||b.grid?.crs!==p.crs||b.grid.resolutionM!==p.resolutionM||b.grid.sampling!==p.sampling||!Array.isArray(b.grid.origin)||b.grid.origin.length!==2||b.grid.origin.some((x,i)=>!Number.isFinite(x)||x!==p.gridOrigin[i])||!Array.isArray(b.windows)||!b.windows.length||b.windows.length>64)reject('INVALID_WINDOWS');
  let cells=0;const ids=new Set();
  const check=(v:WindowBand|undefined,expected:Record<string,any>,n:number)=>{
-  if(!v||!Array.isArray(v.values)||v.values.length!==n||v.values.some(x=>x!==null&&(typeof x!=='number'||!Number.isFinite(x)))||v.valuesHash!==sha(v.values)||!/^[a-f0-9]{64}$/.test(v.sourceHash)||v.sourceResolutionM!==expected.sourceResolutionM||v.scale!==expected.scale||v.offset!==expected.offset||v.resampling!==expected.resampling)reject('WINDOW_BAND_BINDING');
+  if(!v||!Array.isArray(v.values)||v.values.length!==n||v.values.some(x=>x!==null&&(typeof x!=='number'||!Number.isFinite(x)))||v.valuesHash!==sha(v.values)||!/^[a-f0-9]{64}$/.test(v.sourceHash)||v.sourceResolutionM!==expected.sourceResolutionM||v.sourceCrs!==expected.sourceCrs||!Array.isArray(v.sourceTransform)||v.sourceTransform.length!==6||v.sourceTransform.some(x=>!Number.isFinite(x))||(v.sourceTransform[1]! * v.sourceTransform[5]! - v.sourceTransform[2]! * v.sourceTransform[4]!) === 0||v.scale!==expected.scale||v.offset!==expected.offset||v.resampling!==expected.resampling)reject('WINDOW_BAND_BINDING');
  };
  for(const w of b.windows){
   if(!w||typeof w.id!=='string'||!/^[-A-Za-z0-9_.]{1,200}$/.test(w.id)||ids.has(w.id)||![w.x,w.y,w.width,w.height].every(Number.isSafeInteger)||Math.abs(w.x)>1e8||Math.abs(w.y)>1e8||w.width<1||w.height<1)reject('INVALID_TILE');ids.add(w.id);

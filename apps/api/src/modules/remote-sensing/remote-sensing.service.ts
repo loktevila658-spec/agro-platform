@@ -58,8 +58,9 @@ export class RemoteSensingService {
    if(detail.processingBaseline!==s.data.processingVersion||detail.bands.some(b=>!s.data.assets.some(x=>x.band===b.band)))fail('SOURCE_DETAILS_BINDING');
    const shape=JSON.stringify(detail.footprint),field=JSON.stringify(context.geometry.geometry);
    const valid=(await tx.query("SELECT ST_IsValid(g) AND NOT ST_IsEmpty(g) AND ST_NDims(g)=2 AND GeometryType(g) IN ('POLYGON','MULTIPOLYGON') AND ST_CoveredBy(g,ST_MakeEnvelope(-180,-90,180,90,4326)) AND ST_Intersects(g,ST_SetSRID(ST_GeomFromGeoJSON($2),4326)) AS valid FROM (SELECT ST_SetSRID(ST_GeomFromGeoJSON($1),4326) g) x",[shape,field])).rows[0];if(!valid?.valid)fail('FOOTPRINT');
-   const sourceKey=fingerprint([p.providerProfileId,s.provider,s.apiVersion,s.externalId,s.sourceVersion,s.capturedAt,s.processedAt,s.data.collection,s.data.processingVersion,context]);
-   const content=fingerprint({snapshot:{...s,retrievedAt:null},details:detail});
+   const comparable={...s,capturedAt:new Date(s.capturedAt).toISOString(),processedAt:new Date(s.processedAt).toISOString(),retrievedAt:null};
+   const sourceKey=fingerprint([p.providerProfileId,s.provider,s.apiVersion,s.externalId,s.sourceVersion,comparable.capturedAt,comparable.processedAt,s.data.collection,s.data.processingVersion,context]);
+   const content=fingerprint({snapshot:comparable,details:detail});
    let row=(await tx.query('SELECT id,content_hash FROM remote_sensing.scene WHERE tenant_id=$1 AND field_season_id=$2 AND source_key=$3',[actor.tenantId,d.fieldSeasonId,sourceKey])).rows[0];
    if(row&&row.content_hash!==content)fail('DUPLICATE_CONFLICT');
    if(!row){const key=uuidv7();await tx.query('INSERT INTO remote_sensing.scene(tenant_id,id,organization_id,field_season_id,source_key,content_hash,snapshot,details,context,profile,footprint) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON($11),4326)))',[actor.tenantId,key,d.organizationId,d.fieldSeasonId,sourceKey,content,s,detail,context,p,shape]);row={id:key};await this.repository.effect(tx,actor,d,ctx,key,'remote_sensing.scene.registered',{snapshot:s,details:detail,context,profile:p},this.provider.now());}
@@ -86,7 +87,7 @@ export class RemoteSensingService {
  correct(a:RsActor,input:Correct,c:RsCommand){return this.command(a,'remote_sensing.correct',input,c,async(tx,actor,d,ctx,_context,_p)=>{
   keys(d,['organizationId','fieldSeasonId','reason','oldId','newId']);id(d.oldId);id(d.newId);if(d.oldId===d.newId)fail('CORRECTION');
   const old=await this.repository.scene(tx,actor,d,d.oldId),next=await this.repository.scene(tx,actor,d,d.newId);
-  const bind=(s:typeof old)=>fingerprint([s.context,s.snapshot.provider,s.snapshot.apiVersion,s.snapshot.externalId,s.snapshot.data.collection,s.snapshot.capturedAt]);
+  const bind=(s:typeof old)=>fingerprint([s.context,s.snapshot.provider,s.snapshot.apiVersion,s.snapshot.externalId,s.snapshot.data.collection,new Date(s.snapshot.capturedAt).toISOString()]);
   if(bind(old)!==bind(next))fail('CORRECTION_CONTEXT');
   // Only an unsuperseded leaf can advance to an unused replacement: no cycles or branches.
   const exists=await tx.query('SELECT id FROM remote_sensing.correction WHERE tenant_id=$1 AND (old_id=ANY($2::uuid[]) OR new_id=$3)',[actor.tenantId,[d.oldId,d.newId],d.newId]);if(exists.rowCount)fail('CORRECTION_CONFLICT');
