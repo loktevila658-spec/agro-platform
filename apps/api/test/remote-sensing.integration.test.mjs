@@ -107,7 +107,7 @@ test('Remote sensing real PostGIS owners, GDAL worker, provenance, isolation and
     const integrationRegistry=new IntegrationsRegistry();integrationRegistry.installPolicy(async(a,action)=>providerAllowed&&a.tenantId===tenantId&&a.subjectId===subjectId&&action==='READ');
     const providers=new ProvidersService(integrationRegistry);
     providers.register(tenantId,policy.providerProfileId,{kind:'satellite',provider:policy.provider,apiVersion:policy.apiVersion,contractVersion:'external-provider/1',access:'FILE_IMPORT',licenseRef:policy.license.termsRef},{read:async()=>{
-      calls++;if(mode==='AUTH')throw new ProviderError('AUTH');if(mode==='RATE')throw new ProviderError('RATE_LIMIT',1000);if(mode==='UNKNOWN')throw Error('private response body');if(mode==='REVOKE')rsAllowed=false;return structuredClone(batch);
+      calls++;if(mode==='AUTH')throw new ProviderError('AUTH');if(mode==='RATE')throw new ProviderError('RATE_LIMIT',1000);if(mode==='UNKNOWN')throw Error('private response body');if(mode==='REVOKE')rsAllowed=false;if(mode==='REVOKE_LICENSE')policy.license.metadataStorage=false;return structuredClone(batch);
     }});
     const makePort=()=>{const p=new RemoteSensingProvider(providers);p.install({authorize:async(a,action,org)=>rsAllowed&&a.tenantId===tenantId&&a.subjectId===subjectId&&org===organizationId,configuration:async()=>policy,now:()=>now,describe:async s=>{
       const d=detailsFixture(s,policy);if(describeMode==='MISSING_BAND')d.bands=d.bands.filter(b=>b.band!=='B04');if(describeMode==='BAD_FOOTPRINT')d.footprint={type:'Polygon',coordinates:[[[50,50],[51,50],[51,51],[50,50]]]};return d;
@@ -161,6 +161,7 @@ test('Remote sensing real PostGIS owners, GDAL worker, provenance, isolation and
       for(const value of ['AUTH','RATE','UNKNOWN']){mode=value;await assert.rejects(service.search(actor,search(),ctx()),/RS_PROVIDER_/);}mode='GOOD';assert.equal((await service.read(actor,organizationId,fieldSeasonId,'series')).items.length>=2,true);
       batch=[snapshotFixture({externalId:'unsafe'})];batch[0].data.assets[0].ref='https://invalid.example/secret';await assert.rejects(service.search(actor,search(),ctx()),/UNSAFE_ASSET/);
       batch=[snapshotFixture({externalId:'outside'})];describeMode='BAD_FOOTPRINT';await assert.rejects(service.search(actor,search(),ctx()),/FOOTPRINT/);describeMode='GOOD';
+      const beforeRevoked=await counts(),savedPolicy=structuredClone(policy);batch=[snapshotFixture({externalId:'license-revoked'})];mode='REVOKE_LICENSE';await assert.rejects(service.search(actor,search(),ctx()),/LICENSE/);assert.deepEqual(await counts(),beforeRevoked);mode='GOOD';policy=structuredClone(savedPolicy);
       batch=[snapshotFixture({externalId:'before-geometry',capturedAt:'2026-10-01T00:00:00Z'})];const beforeGeometry=(await service.search(actor,search({from:'2026-10-01T00:00:00Z'}),ctx())).scenes[0].id;await assert.rejects(processJob(beforeGeometry),/GEOMETRY_NOT_EFFECTIVE/);
       const valid=structuredClone(policy);policy.license.metadataStorage=false;await assert.rejects(service.search(actor,search(),ctx()),/LICENSE/);policy=structuredClone(valid);
       policy.processing.minValidPixelPercent=60;await assert.rejects(processJob(oldScene),/PROFILE_VERSION_CONFLICT/);policy=structuredClone(valid);

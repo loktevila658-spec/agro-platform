@@ -38,7 +38,7 @@ export class RemoteSensingService {
    let result:Record<string,unknown>;
    if(old){if(old.fingerprint!==hash||old.action!==action)fail('IDEMPOTENCY_CONFLICT');result=old.response;}
    else{await this.repository.profile(tx,a,p);result=await executeCommandEffect({transaction:tx,effect:()=>effect(tx,a,d,c,context,p)});await tx.query('INSERT INTO remote_sensing.command_idempotency VALUES($1,$2,$3,$4,$5)',[a.tenantId,c.idempotencyKey,action,hash,result]);}
-   await this.provider.authorize(a,action,d.organizationId);license(p,this.provider.now());
+   await this.provider.authorize(a,action,d.organizationId);const currentProfile=await this.provider.profile(tx,a,d.fieldSeasonId);license(currentProfile,this.provider.now());if(fingerprint(currentProfile)!==fingerprint(p))fail('PROFILE_CHANGED');
    if(fingerprint(context)!==fingerprint(await this.reference(tx,a,d)))fail('CONTEXT_CHANGED');
    await tx.query('COMMIT');return immutable(structuredClone(result));
   }catch(e){await tx.query('ROLLBACK').catch(()=>undefined);throw e;}finally{tx.release();}
