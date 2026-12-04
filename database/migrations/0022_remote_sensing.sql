@@ -20,6 +20,7 @@ CREATE TABLE remote_sensing.job_state(
  attempts integer NOT NULL CHECK(attempts>=0 AND attempts<=10),next_attempt_at timestamptz NOT NULL,code text,
  PRIMARY KEY(tenant_id,job_id),FOREIGN KEY(tenant_id,job_id) REFERENCES remote_sensing.job(tenant_id,id)
 );
+CREATE INDEX rs_job_ready ON remote_sensing.job_state(next_attempt_at,tenant_id,job_id) WHERE status IN('QUEUED','RETRY');
 CREATE TABLE remote_sensing.result(
  tenant_id uuid NOT NULL,id uuid NOT NULL,organization_id uuid NOT NULL,field_season_id uuid NOT NULL,job_id uuid NOT NULL,scene_id uuid NOT NULL,
  data jsonb NOT NULL,processed_at timestamptz NOT NULL,PRIMARY KEY(tenant_id,id),UNIQUE(tenant_id,job_id),

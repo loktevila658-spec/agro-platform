@@ -84,14 +84,14 @@ test('Remote sensing real PostGIS owners, GDAL worker, provenance, isolation and
 
 
     const tenantId=randomUUID(),otherTenant=randomUUID(),subjectId=randomUUID(),organizationId=randomUUID(),siteId=randomUUID();
-    const actor={tenantId,subjectId};
+    const actor={tenantId,subjectId},allowedSubjects=new Set([subjectId]);
     Object.assign(process.env,{ORG_BOOTSTRAP_TOKEN:randomUUID(),ORG_BOOTSTRAP_ACTOR_ID:subjectId,ORG_BOOTSTRAP_TENANT_IDS:tenantId,ORG_BOOTSTRAP_PERMISSIONS:'org.hierarchy.read'});
     await pool.query("INSERT INTO org.tenant(id,code,name,timezone,created_by) VALUES($1,'WEATHER-A','Fixture','UTC',$2)",[tenantId,subjectId]);
     await pool.query("INSERT INTO org.organization(id,tenant_id,code,name,organization_type,created_by) VALUES($1,$2,'WEATHER-ORG','Fixture','FARM',$3)",[organizationId,tenantId,subjectId]);
     await pool.query("INSERT INTO org.site(id,tenant_id,organization_id,code,name,site_type,timezone,created_by) VALUES($1,$2,$3,'WEATHER-SITE','Fixture','FARM','Europe/Moscow',$4)",[siteId,tenantId,organizationId,subjectId]);
     let farmAllowed=true,gisAllowed=true,weatherAllowed=true,providerAllowed=true;
     const farmRegistry=new FarmRegistry(),gisRegistry=new GisRegistry(),landRegistry=new LandRegistry();
-    farmRegistry.installPolicy(async a=>farmAllowed&&a.subjectId===subjectId);gisRegistry.installPolicy(async()=>gisAllowed);landRegistry.installPolicy(async()=>true);
+    farmRegistry.installPolicy(async a=>farmAllowed&&allowedSubjects.has(a.subjectId));gisRegistry.installPolicy(async()=>gisAllowed);landRegistry.installPolicy(async()=>true);
     const gis=new GisService(pool,gisRegistry),land=new LandService(pool,landRegistry,gis),farm=new FarmService(pool,farmRegistry,land,gis),org=new OrgService(pool);
     const ctx=(id=randomUUID())=>({idempotencyKey:id,correlationId:'wp036-fixed-scenario',causationId:'wp036-fixture'});
     const at='2026-11-01T00:00:00.000Z';let now='2026-12-04T00:00:00Z';
@@ -104,12 +104,12 @@ test('Remote sensing real PostGIS owners, GDAL worker, provenance, isolation and
     const fieldSeasonId=fs.entityId;
     let policy=profileFixture();policy.fieldSeasonId=fieldSeasonId;
     let rsAllowed=true,batch=[snapshotFixture({externalId:'old',capturedAt:'2026-12-01T00:00:00Z'})],calls=0,mode='GOOD',describeMode='GOOD';
-    const integrationRegistry=new IntegrationsRegistry();integrationRegistry.installPolicy(async(a,action)=>providerAllowed&&a.tenantId===tenantId&&a.subjectId===subjectId&&action==='READ');
+    const integrationRegistry=new IntegrationsRegistry();integrationRegistry.installPolicy(async(a,action)=>providerAllowed&&a.tenantId===tenantId&&allowedSubjects.has(a.subjectId)&&action==='READ');
     const providers=new ProvidersService(integrationRegistry);
     providers.register(tenantId,policy.providerProfileId,{kind:'satellite',provider:policy.provider,apiVersion:policy.apiVersion,contractVersion:'external-provider/1',access:'FILE_IMPORT',licenseRef:policy.license.termsRef},{read:async()=>{
       calls++;if(mode==='AUTH')throw new ProviderError('AUTH');if(mode==='RATE')throw new ProviderError('RATE_LIMIT',1000);if(mode==='UNKNOWN')throw Error('private response body');if(mode==='REVOKE')rsAllowed=false;if(mode==='REVOKE_LICENSE')policy.license.metadataStorage=false;return structuredClone(batch);
     }});
-    const makePort=()=>{const p=new RemoteSensingProvider(providers);p.install({authorize:async(a,action,org)=>rsAllowed&&a.tenantId===tenantId&&a.subjectId===subjectId&&org===organizationId,configuration:async()=>policy,now:()=>now,describe:async s=>{
+    const makePort=()=>{const p=new RemoteSensingProvider(providers);p.install({authorize:async(a,action,org)=>rsAllowed&&a.tenantId===tenantId&&allowedSubjects.has(a.subjectId)&&org===organizationId,configuration:async()=>policy,now:()=>now,describe:async s=>{
       const d=detailsFixture(s,policy);if(describeMode==='MISSING_BAND')d.bands=d.bands.filter(b=>b.band!=='B04');if(describeMode==='BAD_FOOTPRINT')d.footprint={type:'Polygon',coordinates:[[[50,50],[51,50],[51,51],[50,50]]]};return d;
     }});return p;};
     const repository=new RemoteSensingRepository(pool),service=new RemoteSensingService(repository,makePort(),farm,gis);
@@ -176,6 +176,16 @@ test('Remote sensing real PostGIS owners, GDAL worker, provenance, isolation and
       const valid=structuredClone(policy);policy.version='timeout-profile';policy.timeoutMs=10;
       const job=await processJob(oldScene);assert.equal((await worker({failure:'TIMEOUT'})).processed,1);now='2026-12-04T00:00:00.010Z';assert.equal((await worker({failure:'TIMEOUT'})).processed,1);
       const state=(await service.read(actor,organizationId,fieldSeasonId,'jobs',job.id)).items[0];assert.equal(state.status,'UNCALCULATED');assert.equal(state.code,'PROVIDER_TIMEOUT');assert.equal(state.attempts,2);policy=structuredClone(valid);now='2026-12-04T00:00:00Z';
+    });
+    await t.test('revoked queued request cannot starve another authorized actor; retry position is not authority',async()=>{
+      const secondSubject=randomUUID(),otherActor={tenantId,subjectId:secondSubject};allowedSubjects.add(secondSubject);
+      const denied=await processJob(oldScene),permitted=await service.createJob(otherActor,{...base(),sceneId:oldScene,baselineResultId:null},ctx());
+      await pool.query('UPDATE remote_sensing.job_state SET next_attempt_at=$3 WHERE tenant_id=$1 AND job_id=$2',[tenantId,denied.id,'2026-12-03T23:59:59Z']);
+      allowedSubjects.delete(subjectId);
+      const work=await worker({cycles:3});assert.equal(work.processed,1);assert.equal(work.calls,1);
+      const blocked=(await pool.query('SELECT status,attempts FROM remote_sensing.job_state WHERE tenant_id=$1 AND job_id=$2',[tenantId,denied.id])).rows[0];assert.equal(blocked.status,'QUEUED');assert.equal(blocked.attempts,0);
+      assert.equal((await service.read(otherActor,organizationId,fieldSeasonId,'jobs',permitted.id)).items[0].status,'SUCCEEDED');
+      allowedSubjects.add(subjectId);assert.equal((await worker()).processed,1);allowedSubjects.delete(secondSubject);
     });
     await t.test('reasoned immutable scene supersession invalidates old queued inputs and annotates retained historical results',async()=>{
       const queued=await processJob(oldScene);batch=[snapshotFixture({externalId:'old',sourceVersion:'v2',hash:'c'.repeat(64)})];const replacement=(await service.search(actor,search(),ctx())).scenes[0].id;

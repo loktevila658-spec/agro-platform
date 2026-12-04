@@ -161,14 +161,18 @@ export async function processWindows(job:RemoteJob,windows:RasterWindows,python=
  });
 }
 export class RemoteSensingWorker {
+ // Transient scheduling position, never business authority or a persisted permission grant.
+ private cursor?:{at:string;tenantId:string;jobId:string};
+ private roundAt?:string;
  constructor(private readonly pool:Pool,private readonly ports?:RemoteWorkerPorts){}
  async runOnce():Promise<number>{
   if(!this.ports||process.env.AGRO_DEPLOYMENT_MODE!=='LOCAL_PRIMARY')return 0;
-  const ports=this.ports,now=ports.now();if(!instant(now))reject('INVALID_CLOCK');const tx=await this.pool.connect();
+  const ports=this.ports,now=ports.now();if(!instant(now))reject('INVALID_CLOCK');if(!this.roundAt)this.roundAt=now;const tx=await this.pool.connect();
   try{
    await tx.query('BEGIN');await tx.query("SET LOCAL lock_timeout='5s'");
-   const row=(await tx.query("SELECT j.*,s.attempts FROM remote_sensing.job_state s JOIN remote_sensing.job j ON j.tenant_id=s.tenant_id AND j.id=s.job_id WHERE s.status IN('QUEUED','RETRY') AND s.next_attempt_at<=$1 ORDER BY s.next_attempt_at,j.id FOR UPDATE OF s SKIP LOCKED LIMIT 1",[now])).rows[0];
-   if(!row){await tx.query('COMMIT');return 0;}
+   const row=(await tx.query("SELECT j.*,s.attempts,s.next_attempt_at::text AS claim_at FROM remote_sensing.job_state s JOIN remote_sensing.job j ON j.tenant_id=s.tenant_id AND j.id=s.job_id WHERE s.status IN('QUEUED','RETRY') AND s.next_attempt_at<=$1 AND ($2::timestamptz IS NULL OR (s.next_attempt_at,s.tenant_id,s.job_id)>($2::timestamptz,$3::uuid,$4::uuid)) ORDER BY s.next_attempt_at,s.tenant_id,s.job_id FOR UPDATE OF s SKIP LOCKED LIMIT 1",[this.roundAt,this.cursor?.at??null,this.cursor?.tenantId??null,this.cursor?.jobId??null])).rows[0];
+   if(!row){this.cursor=undefined;this.roundAt=undefined;await tx.query('COMMIT');return 0;}
+   this.cursor={at:row.claim_at,tenantId:row.tenant_id,jobId:row.id};
    const j=freeze(structuredClone(row.request)) as RemoteJob;
    if(j.actor.tenantId!==row.tenant_id||j.actor.subjectId!==row.actor_id||j.id!==row.id||j.base.organizationId!==row.organization_id||j.base.fieldSeasonId!==row.field_season_id||j.scene.id!==row.scene_id)reject('JOB_SCOPE');
    if(!await ports.authorize(j)){await tx.query('ROLLBACK');return 0;}

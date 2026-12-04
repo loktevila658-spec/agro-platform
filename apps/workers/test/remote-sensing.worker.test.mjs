@@ -45,7 +45,7 @@ if(process.argv[2]==='--scenario'){
  const spec=JSON.parse(await readFile(process.argv[3],'utf8')),pool=new pg.Pool({connectionString:spec.databaseUrl,max:2,statement_timeout:5000});let calls=0;
  try{
   const worker=new RemoteSensingWorker(pool,{now:()=>spec.now,authorize:async j=>{const r=await fetch(spec.authorizationUrl,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(j)});return r.ok&&(await r.json()).allowed;},windows:async(j,signal)=>{calls++;if(spec.failure==='TEMPORARY')throw new RasterFailure('SYNTHETIC_TEMPORARY',true);if(spec.failure==='TIMEOUT')return new Promise((_,reject)=>{signal.addEventListener('abort',()=>reject(new RasterFailure('PROVIDER_TIMEOUT',true)),{once:true});});return gdalFixture(j,spec.sceneValues?.[j.scene.snapshot.externalId]??{});}});
-  process.stdout.write(JSON.stringify({processed:await worker.runOnce(),calls}));
+  let processed=0;for(let i=0;i<(spec.cycles??1);i++)processed+=await worker.runOnce();process.stdout.write(JSON.stringify({processed,calls}));
  }finally{await pool.end();}
 }else{
  test('unconfigured/default-deny or cloud worker has no provider/write authority',async()=>{const p={query(){throw Error('must not query');}};assert.equal(await new RemoteSensingWorker(p).runOnce(),0);const old=process.env.AGRO_DEPLOYMENT_MODE;process.env.AGRO_DEPLOYMENT_MODE='CLOUD';assert.equal(await new RemoteSensingWorker(p,{authorize:async()=>true,windows:async()=>{throw Error();},now:()=>''}).runOnce(),0);if(old===undefined)delete process.env.AGRO_DEPLOYMENT_MODE;else process.env.AGRO_DEPLOYMENT_MODE=old;});
