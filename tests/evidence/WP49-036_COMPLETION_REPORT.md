@@ -1,7 +1,8 @@
 # WP49-036 Completion Report — Remote sensing/Sentinel
 
 Date: 2026-12-04 Europe/Moscow. Branch: codex/wp49-036.
-Status: IN PROGRESS. DONE requires observed exact final-head required checks, clear findings, ordinary two-parent merge, exact merge-SHA push CI, and completed CR-0101 closeout. Exact final SHA/PR/run identifiers are recorded in the existing CR closeout after observation; no self-referential report rewrite is required. No pending result below is PASS.
+Status: G0–G11 implementation acceptance PASS on the exact source-head evidence below. G12/DONE activate only after observed final report-head required checks, clear findings, ordinary two-parent merge, exact merge-SHA push CI and completed CR-0101 closeout. Before those observations G12 remains PENDING. Exact final publication/head/merge/run identifiers are recorded in the [canonical CR97 closeout](https://github.com/loktevila658-spec/agro-platform/issues/97); the report does not pretend to embed its own resulting commit hash. No pending run is called PASS.
+
 
 ## G0 and authority
 
@@ -85,25 +86,26 @@ The literal frozen /apps/api/modules/remote-sensing is excluded by rootDir=src/i
 
 ## Verification and gate ledger
 
-RED before runtime: API and worker acceptance imports failed with missing compiled modules, as expected. Local targeted suite62/62 PASS covering API/Nest, profile/formula/window preparation, license/time/baseline/security, current permissions, schema units and exact canonical contract regression. Workspace build/typecheck, architecture11/11 and contract/codegen drift PASS as recorded in execution logs. Lint capability gate PASS with existing N/A: no linter configured, no new exemption.
+RED before runtime: API and worker acceptance imports failed with missing compiled modules, as expected. Local pre-hosted targeted suite62/62 PASS covering API/Nest, profile/formula/window preparation, license/time/baseline/security, current permissions, schema units and exact canonical contract regression. Workspace build/typecheck, architecture11/11 and contract/codegen drift PASS as recorded in execution logs. Lint capability gate PASS with existing N/A: no linter configured, no new exemption.
 
-Local real-raster tests explicitly failed because /usr/bin/python3 has no osgeo; local PostGIS integration explicitly failed at container image startup because Docker Desktop daemon is unavailable. Neither is PASS or a skipped acceptance. No repeated blind retry or assertions weakened; existing hosted Unit installs python3-gdal and runs actual API/worker PostGIS/GDAL tests; hosted Migration and Runtime run actual infrastructure/production images. Full required exact-head and merge-SHA checks remain mandatory.
+Local real-raster tests explicitly failed because /usr/bin/python3 has no osgeo; local PostGIS integration explicitly failed at container image startup because Docker Desktop daemon is unavailable. Neither is PASS or a skipped acceptance. No repeated blind retry or assertions weakened; existing hosted Unit installs python3-gdal and runs actual API/worker PostGIS/GDAL tests; hosted Migration and Runtime run actual infrastructure/production images. Observed exact source-head hosted evidence below resolves infrastructure acceptance. Final report-head and merge-SHA checks remain mandatory.
 
-| Gate | Current observed verdict / final activation requirement |
+| Gate | Implementation evidence / activation verdict |
 |---|---|
-| G0 | PASS before code — baseline/dependencies/compatibility, original scope and explicit amendment approval |
-| G1 | Local typecheck/architecture11/11/contracts/diff PASS; exact-head static checks pending |
-| G2 | Migration unit/schema22 assertions PASS; real clean/repeated/negative PostGIS pending hosted |
-| G3 | Local targeted62/62 PASS; full hosted package/API/worker suites pending |
-| G4 | Local infrastructure unavailable; real GDAL/PostGIS/owner/worker/storage regression pending hosted |
-| G5 | Canonical OpenAPI/versioned internal contracts/codegen drift and compatibility PASS locally; hosted pending |
-| G6 | Atomic SQL source/outbox/inbox wiring implemented; actual retry/replay/rollback hosted pending |
-| G7 | Local default-deny/current policy/identity/unsafe-reference negatives PASS; real tenant/owner/revocation fixtures pending hosted |
-| G8 | No new mobile/offline write/sync contract; retained local metadata independent from provider outage tested; unchanged hosted offline/mobile regressions pending |
-| G9 | Immutable hashes/policies/context/corrections implemented; actual restart/supersession/rollback evidence pending hosted |
-| G10 | Fixed-source-clock synthetic GDAL/PostGIS DEMO27-RS scenario implemented; execution pending hosted |
-| G11 | Local bounds/license/strict validation negatives PASS; actual raster/security/retention/retry and unchanged performance regressions pending hosted |
-| G12 | Approved41-path scope/report drafted; exact-head checks/findings, ordinary merge, exact merge-SHA CI and CR completed closeout pending |
+| G0 | PASS before code — live baseline, exact dependency runs/ancestry/closed CRs, compatible owner/provider/schema contracts and explicit scope/release amendment approval |
+| G1 | PASS — exact source-head Typecheck/architecture/Contract/Lint and full build; local architecture11/11; approved41-path diff; final report-head checks required by activation |
+| G2 | PASS — exact source-head real clean/repeated/negative schema22 PostGIS/API Migration, production Runtime and14 migration units; no assertion weakened |
+| G3 | PASS — exact source-head API276/276, worker16/16, contracts20/20, config17/17, connectors2/2, root15/15 and migration units14/14; no skipped acceptance |
+| G4 | PASS — actual PostGIS/Farm/GIS, isolated Python/GDAL GeoTIFF/window/resampling, worker process/current authorization, infrastructure/storage regressions and production images; local infrastructure failures remain disclosed |
+| G5 | PASS — additive canonical OpenAPI, unchanged external-provider/1, explicit profile/details/window/result versions, generated TypeScript/Dart clients and zero drift |
+| G6 | PASS — actor-bound idempotency, actual SKIP LOCKED processing/retry/timeout, correction lock/publication check, atomic audit/outbox and actual inbox delivery failure/retry/replay |
+| G7 | PASS — real current tenant/org/subject/owner/cloud/default-deny/revocation negatives, HTTP identity mapping, source binding and license revocation during provider await rolls back all effects |
+| G8 | PASS applicable — saved observations readable without provider, unchanged Flutter73/73 and Android native9/9 offline regressions; new mobile/offline command contract N/A (none added) |
+| G9 | PASS — retained original metadata/hashes/times, versioned immutable profiles, pinned geometry/seasonal context, instant-equivalent duplicate handling, reasoned supersession and immutable old results; restart/rollback demonstrated |
+| G10 | PASS — actual fixed-clock DEMO27-RS: NDVI5/9, current0.2, valid coverage75%, CANDIDATE over observed footprint, immutable provenance, no raster retention and no foreign fact effects |
+| G11 | PASS — actual nine formula goldens, mask/coverage boundaries, missing/nodata/zero denominator/tiles/unsafe refs/unknown classes/grid/CRS/resource/retention/license/timeout tests and retained security/performance/native regressions; no new SLA or production-license claim |
+| G12 | PENDING until activation; then PASS only on linked exact final report-head required checks/review, approved41-path ordinary merge, exact merge-SHA push CI and completed CR97 governance closeout |
+
 
 ## Deterministic acceptance / limitations
 
@@ -124,3 +126,15 @@ Run47274122033 on e8e60a46d594710fe84321aa881a34601d455511 localized the failure
 Run47274854834 on796d492e30540159aadb151c33d93864c0f8daa2: all16 actual GDAL worker tests PASS, including nine formula goldens, masking/coverage/nodata/missing tiles/mixed resolution and result protocol. Real PostGIS/API catalog, actual worker, candidate geometry, current permission/owner revocation and no-foreign-effect scenarios passed. Remaining API integration failure traced to the fixture restoring a profile by an already-mutated alias; production correctly rejected that reused version. Fixture now restores an independent clone, retaining every version-conflict/remaining assertion. Source CRS/affine and fixed target origin are explicit profile/window provenance; NONE resampling is refused across resolution/CRS changes, while explicit same-resolution alignment resampling is retained honestly. Equivalent UTC timestamp spellings coalesce by instant while original acquisition/processing strings remain immutable. No assertion weakened to accept a wrong result.
 
 Pre-final source head00deaa3ad3beb91e9662206889ba146197641c0c / run47275562782 Unit SUCCESS: API276/276, worker16/16, contracts20/20, config17/17, connectors2/2, root15/15, migration units14/14, zero skips. Fixed DEMO27-RS emitted NDVI0.5555555555555556, current0.19999999999999996, coverage75, CANDIDATE, no raster retention, immutable provenance and rollback,25 events. Retained GIS10k P95=2.274993ms and Sync P95=428.4ms. Migration/Runtime/Contract/Typecheck/Lint also SUCCESS; Mobile not claimed yet. Final review adds current profile/license re-read before catalog commit with an actual provider-await revocation/rollback fixture; source and final required checks must include this guard.
+
+## Exact executable acceptance
+
+Source head `47e47a2c1b80a0758ebea6e1088d8b0f40491fa0`, [PR98](https://github.com/loktevila658-spec/agro-platform/pull/98), exact pull_request [run47276040996](https://github.com/loktevila658-spec/agro-platform/actions/runs/47276040996), observed attempt2 SUCCESS with all8 latest jobs individually SUCCESS. Actual Unit logs confirm API276/276 and worker16/16, including the final current-license-after-await rollback fixture. Actual Mobile logs confirm Flutter73/73 and native9/9. Source acquisition/algorithm values are synthetic fixtures, not production Sentinel policy or license grants. All final report-head/merge-SHA identifiers and test summaries are appended in the same CR closeout after observation; these are not inferred from this source run.
+
+Compatibility/deployment: additive schema22 precedes the matching API/worker deployment; current/behind/ahead and immutable migration-checksum guards remain enforced. No destructive down migration, old operational-table change, existing endpoint removal or client sync change. Stored profile and algorithm versions are immutable. No original/derived raster object cleanup policy is invented; only an explicit perpetual metadata/numeric-retention grant is admitted by this no-purge slice, separately from access/processing expiry.
+
+Final review verifies the complete source/tests/generated/migration/report diff, all41 approved paths and GitHub blob equality, no frozen manifest change or foreign writes, no pending change requests/unresolved threads, strict required CI/conversation protection/enforce-admins and no auto-merge/bypass. Self-review only. Final source guards are covered by exact-head hosted tests. Only the already approved report path may differ in the final publication commit; final required checks still run in full. DONE is withheld until the observed activation above, after which no WP49-037 is started.
+
+Source run47276040996 attempt1: Unit job144850065004 was CANCELLED at its unchanged20-minute job limit. Native dependency setup consumed18m07s (05:44:43–06:02:50UTC); the actual full Unit command subsequently passed all276 API/16 worker/remaining suites, but that does not make the cancelled job PASS. One targeted rerun was requested on the identical47e47a2c source SHA, with no source/workflow/timeout/assertion change. Observed attempt2 overall SUCCESS and all8 latest jobs SUCCESS, including full Unit and Mobile. The original cancellation remains disclosed and is not final gate evidence.
+
+Local final affected checks additionally passed API/profile/security15/15 and worker protocol/window-contract2/2; workspace typecheck/build, architecture11/11, exact contract/codegen and scope/diff checks passed. The exact final report-head and merge-SHA hosted checks are still required by G12 activation.
