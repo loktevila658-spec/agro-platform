@@ -40,10 +40,12 @@ export function validateProfile(v:unknown):asserts v is RsProfile{
  if(q.formula==='SAVI')number(q.soilL,0,1e9);else if(q.soilL!==null)fail('SOIL_PARAMETER');
  if(q.rounding!==0.001)fail('ROUNDING_VERSION');number(q.resolutionM,0.01,10000);integer(q.maxPixels,1,65536);number(q.minValidPixelPercent,0,100);
  if(q.formula==='NDVI'&&(q.bands.NIR?.band!=='B08'||q.bands.RED?.band!=='B04'||q.resolutionM!==10))fail('SENTINEL_NDVI_PROFILE');
- keys(q.mask,['version','band','sourceResolutionM','resampling','excluded']);text(q.mask.version);opaque(q.mask.band);number(q.mask.sourceResolutionM,0.01,10000);
+ keys(q.mask,['version','band','sourceResolutionM','resampling','validClasses','excluded']);text(q.mask.version);opaque(q.mask.band);number(q.mask.sourceResolutionM,0.01,10000);
  if(!['NONE','NEAREST'].includes(q.mask.resampling)||(q.mask.sourceResolutionM!==q.resolutionM)===(q.mask.resampling==='NONE'))fail('MASK_RESAMPLING');
  keys(q.mask.excluded,['CLOUD','SHADOW','CIRRUS','SNOW','NODATA','SATURATED']);
  for(const a of Object.values(q.mask.excluded)){if(!Array.isArray(a)||!a.length||a.length>256||new Set(a).size!==a.length)fail('MASK_CLASSES');for(const c of a)integer(c,0,255);}
+ if(!Array.isArray(q.mask.validClasses)||!q.mask.validClasses.length||q.mask.validClasses.length>256||new Set(q.mask.validClasses).size!==q.mask.validClasses.length)fail('MASK_CLASSES');
+ const excluded=Object.values(q.mask.excluded).flat();for(const c of q.mask.validClasses){integer(c,0,255);if(excluded.includes(c))fail('MASK_CLASSES');}
  if(q.anomaly!==null){const a=q.anomaly;keys(a,['algorithmVersion','formulaVersion','windowMs','dropThreshold','zone','confidence','confidenceRef']);if(a.algorithmVersion!=='FIELD_MEAN_TEMPORAL_DELTA/1'||a.formulaVersion!=='KPI-RS-019/1'||a.zone!=='VALID_OBSERVATION_FOOTPRINT')fail('ANOMALY_PROFILE');integer(a.windowMs,1,Number.MAX_SAFE_INTEGER);number(a.dropThreshold,Number.MIN_VALUE,1e9);number(a.confidence,0,1);text(a.confidenceRef);}
  keys(p.retry,['maxAttempts','delayMs']);integer(p.retry.maxAttempts,1,10);integer(p.retry.delayMs,1,86400000);
 }

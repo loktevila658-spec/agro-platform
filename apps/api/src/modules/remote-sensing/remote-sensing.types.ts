@@ -15,7 +15,7 @@ export interface RsProfile {
   bands:Record<string,{band:string;sourceResolutionM:number;scale:number;offset:number;resampling:string}>;
   reflectanceRange:[number,number]; expectedRange:[number,number]; soilL:number|null; rounding:number;
   crs:string; resolutionM:number; sampling:'CENTER'; maxPixels:number;
-  mask:{version:string;band:string;sourceResolutionM:number;resampling:string;excluded:Record<'CLOUD'|'SHADOW'|'CIRRUS'|'SNOW'|'NODATA'|'SATURATED',number[]>;};
+  mask:{version:string;band:string;sourceResolutionM:number;resampling:string;validClasses:number[];excluded:Record<'CLOUD'|'SHADOW'|'CIRRUS'|'SNOW'|'NODATA'|'SATURATED',number[]>;};
   minValidPixelPercent:number;
   anomaly:null|{algorithmVersion:'FIELD_MEAN_TEMPORAL_DELTA/1';formulaVersion:'KPI-RS-019/1';windowMs:number;dropThreshold:number;zone:'VALID_OBSERVATION_FOOTPRINT';confidence:number;confidenceRef:string;};
  };

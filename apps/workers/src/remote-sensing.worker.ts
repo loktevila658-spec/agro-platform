@@ -80,6 +80,7 @@ for tile in b['windows']:
   for dx in range(tile['width']):
    pos=(tile['x']+dx,tile['y']+dy);assert pos not in seen;seen.add(pos);samples[pos]=(tile,dy*tile['width']+dx)
 excluded=set(v for a in p['mask']['excluded'].values() for v in a)
+valid_classes=set(p['mask']['validClasses']);assert valid_classes and not valid_classes.intersection(excluded)
 roles={k:v['band'] for k,v in p['bands'].items()}
 formulas={'NDVI':('KPI-RS-001/1',['NIR','RED']),'GNDVI':('KPI-RS-002/1',['NIR','GREEN']),'NDRE':('KPI-RS-003/1',['NIR','RED_EDGE']),'EVI':('KPI-RS-004/1',['NIR','RED','BLUE']),'SAVI':('KPI-RS-005/1',['NIR','RED']),'MSAVI2':('KPI-RS-006/1',['NIR','RED']),'NDMI':('KPI-RS-007/1',['NIR','SWIR1']),'NDWI_GREEN_NIR':('KPI-RS-008/1',['GREEN','NIR']),'NBR':('KPI-RS-009/1',['NIR','SWIR2'])}
 assert p['formula'] in formulas and p['formulaVersion']==formulas[p['formula']][0] and set(roles)==set(formulas[p['formula']][1])
@@ -106,6 +107,7 @@ for row in range(r0,r1):
   if not s.Intersects(pt):continue
   if (col,row) not in samples:missing+=1;continue
   tile,i=samples[(col,row)];q=tile['quality']['values'][i]
+  assert q is None or q in excluded or q in valid_classes
   if q is None or q in excluded:continue
   v={};invalid=False
   for role,name in roles.items():
@@ -150,8 +152,8 @@ export async function processWindows(job:RemoteJob,windows:RasterWindows,python=
   const timer=setTimeout(()=>{child.kill('SIGKILL');finish(new RasterFailure('RASTER_TIMEOUT',true));},job.profile.timeoutMs);
   child.on('error',()=>finish(new RasterFailure('RASTER_RUNTIME_UNAVAILABLE',false)));
   child.stdout.on('data',(d:Buffer)=>{bytes+=d.length;if(bytes>2097152){child.kill('SIGKILL');finish(new RasterFailure('RASTER_OUTPUT_LIMIT',false));}else out+=d.toString();});
-  child.stderr.on('data',(d:Buffer)=>{if(diagnostic.length<512)diagnostic+=d.toString().slice(0,512-diagnostic.length);});child.stdin.on('error',()=>undefined);
-  child.on('close',code=>{if(code!==0){const stage=diagnostic.match(/RS_RASTER_STAGE:(INIT|GEOMETRY|GRID|WINDOWS|SAMPLES|POLYGONIZE|OUTPUT):(AssertionError|RuntimeError|ImportError|MemoryError|KeyError|TypeError|ModuleNotFoundError)/);return finish(new RasterFailure(stage?'RASTER_INVALID_'+stage[1]+'_'+stage[2]:'RASTER_INVALID',false));}try{const result=JSON.parse(out);if(!['CALCULATED','LOW_COVERAGE','UNCALCULATED'].includes(result.status)||typeof result.validPixelPercent!=='number'||!Number.isFinite(result.validPixelPercent))return finish(new RasterFailure('RASTER_INVALID',false));finish(undefined,result);}catch{finish(new RasterFailure('RASTER_INVALID',false));}});
+  child.stderr.on('data',(d:Buffer)=>{diagnostic=(diagnostic+d.toString()).slice(-1024);});child.stdin.on('error',()=>undefined);
+  child.on('close',(code,signal)=>{if(code!==0){const stage=diagnostic.match(/RS_RASTER_STAGE:(INIT|GEOMETRY|GRID|WINDOWS|SAMPLES|POLYGONIZE|OUTPUT):([A-Za-z_][A-Za-z0-9_]{0,59})/);return finish(new RasterFailure(stage?'RASTER_INVALID_'+stage[1]+'_'+stage[2]:'RASTER_INVALID_EXIT_'+String(code)+'_'+(signal??'NONE'),false));}try{const result=JSON.parse(out);if(!['CALCULATED','LOW_COVERAGE','UNCALCULATED'].includes(result.status)||typeof result.validPixelPercent!=='number'||!Number.isFinite(result.validPixelPercent))return finish(new RasterFailure('RASTER_INVALID',false));finish(undefined,result);}catch{finish(new RasterFailure('RASTER_INVALID_OUTPUT_JSON',false));}});
   child.stdin.end(JSON.stringify({job,windows}));
  });
 }
