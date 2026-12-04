@@ -1,3 +1,4 @@
+import { RS_ACTIONS } from '../dist/modules/remote-sensing/remote-sensing.types.js';
 import { WEATHER_ACTIONS } from '../dist/modules/agronomy/providers/weather.types.js';
 import { SCOUTING_ACTIONS } from '../dist/modules/scouting/scouting.types.js';
 import {ACTUAL_ACTIONS} from '../dist/modules/agronomy/actual-operation.types.js';
@@ -62,6 +63,7 @@ test('OrgService action registry stays synchronized with the canonical permissio
     loadCatalogPermissions(),
     readFile(resolve(repositoryRoot, 'apps/api/src/modules/org/org.service.ts'), 'utf8'),
   ]);
+  assert.deepEqual([...RS_ACTIONS].sort(),allPermissions.filter(({action})=>action.startsWith('remote_sensing.')).map(({action})=>action).sort());
   const catalog = allPermissions.filter(({action})=>action.startsWith('org.'));
   assert.deepEqual([...MASTER_ACTIONS].sort(),allPermissions.filter(({action})=>action.startsWith('master-data.')).map(({action})=>action).sort());
   assert.deepEqual([...GIS_ACTIONS].sort(),allPermissions.filter(({action})=>action.startsWith('gis.')).map(({action})=>action).sort());
@@ -158,6 +160,10 @@ test('allows configured catalog actions at their declared global or tenant scope
     {action:'weather.ingest',effect:'allow',scope:'tenant'},
     {action:'weather.correct',effect:'allow',scope:'tenant'},
     {action:'weather.calculate',effect:'allow',scope:'tenant'},
+    {action:'remote_sensing.view',effect:'allow',scope:'tenant'},
+    {action:'remote_sensing.process',effect:'allow',scope:'tenant'},
+    {action:'remote_sensing.correct',effect:'allow',scope:'tenant'},
+
 
 
 
