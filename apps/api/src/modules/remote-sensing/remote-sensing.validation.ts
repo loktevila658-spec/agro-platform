@@ -18,14 +18,14 @@ export const FORMULAS:Record<string,{id:string;roles:string[]}>=Object.freeze({
  TRUE_COLOR:{id:'RGB/1',roles:['RED','GREEN','BLUE']},
 });
 export function validateProfile(v:unknown):asserts v is RsProfile{
- keys(v,['contractVersion','id','version','approvalRef','fieldSeasonId','providerProfileId','provider','apiVersion','collection','processingLevel','license','maxAgeMs','timeoutMs','maxSceneCloudPercent','windowAccess','processing','retry']);
+ keys(v,['contractVersion','dataset','id','version','approvalRef','fieldSeasonId','providerProfileId','provider','apiVersion','collection','processingLevel','license','maxAgeMs','timeoutMs','maxSceneCloudPercent','windowAccess','processing','retry']);
  const p=v as unknown as RsProfile;
- if(p.contractVersion!=='remote-sensing-profile/1'||p.processingLevel!=='L2A'||!['CONFIGURED','UNAVAILABLE'].includes(p.windowAccess))fail('PROFILE_VERSION');
+ if(p.contractVersion!=='remote-sensing-profile/1'||p.dataset!=='SENTINEL2_L2A'||p.processingLevel!=='L2A'||!['CONFIGURED','UNAVAILABLE'].includes(p.windowAccess))fail('PROFILE_VERSION');
  for(const t of [p.id,p.version,p.approvalRef,p.providerProfileId,p.provider,p.apiVersion,p.collection])text(t);id(p.fieldSeasonId);
  integer(p.maxAgeMs,0,Number.MAX_SAFE_INTEGER);integer(p.timeoutMs,1,30000);number(p.maxSceneCloudPercent,0,100);
- keys(p.license,['id','version','approvalRef','termsRef','attribution','validUntil','metadataStorage','numericDerivedStorage','transientProcessing','retention']);
+ keys(p.license,['id','version','approvalRef','termsRef','attribution','validUntil','metadataStorage','numericDerivedStorage','transientProcessing','perpetualMetadataAndNumericRetention','retention']);
  const l=p.license;for(const t of [l.id,l.version,l.approvalRef,l.termsRef,l.attribution])text(t);time(l.validUntil);
- if(['metadataStorage','numericDerivedStorage','transientProcessing'].some(k=>typeof l[k as keyof typeof l]!=='boolean')||l.retention!=='IMMUTABLE_METADATA_NUMERIC_NO_RASTERS')fail('LICENSE_POLICY');
+ if(['metadataStorage','numericDerivedStorage','transientProcessing','perpetualMetadataAndNumericRetention'].some(k=>typeof l[k as keyof typeof l]!=='boolean')||l.retention!=='IMMUTABLE_METADATA_NUMERIC_NO_RASTERS')fail('LICENSE_POLICY');
  keys(p.processing,['algorithmVersion','formula','formulaVersion','bands','reflectanceRange','expectedRange','soilL','rounding','crs','resolutionM','sampling','maxPixels','mask','minValidPixelPercent','anomaly']);
  const q=p.processing,f=FORMULAS[q.formula];
  if(q.algorithmVersion!=='raster-indices/1'||!f||q.formulaVersion!==f.id||q.sampling!=='CENTER'||!/^EPSG:[1-9][0-9]{2,5}$/.test(q.crs))fail('ALGORITHM_PROFILE');
@@ -49,10 +49,10 @@ export function validateProfile(v:unknown):asserts v is RsProfile{
  if(q.anomaly!==null){const a=q.anomaly;keys(a,['algorithmVersion','formulaVersion','windowMs','dropThreshold','zone','confidence','confidenceRef']);if(a.algorithmVersion!=='FIELD_MEAN_TEMPORAL_DELTA/1'||a.formulaVersion!=='KPI-RS-019/1'||a.zone!=='VALID_OBSERVATION_FOOTPRINT')fail('ANOMALY_PROFILE');integer(a.windowMs,1,Number.MAX_SAFE_INTEGER);number(a.dropThreshold,Number.MIN_VALUE,1e9);number(a.confidence,0,1);text(a.confidenceRef);}
  keys(p.retry,['maxAttempts','delayMs']);integer(p.retry.maxAttempts,1,10);integer(p.retry.delayMs,1,86400000);
 }
-export function license(p:RsProfile,now:string,derived=false){time(now);if(!p.license.metadataStorage||(derived&&(!p.license.transientProcessing||!p.license.numericDerivedStorage))||Date.parse(now)>Date.parse(p.license.validUntil))fail('LICENSE_UNAVAILABLE');}
+export function license(p:RsProfile,now:string,derived=false){time(now);if(!p.license.metadataStorage||!p.license.perpetualMetadataAndNumericRetention||(derived&&(!p.license.transientProcessing||!p.license.numericDerivedStorage))||Date.parse(now)>Date.parse(p.license.validUntil))fail('LICENSE_UNAVAILABLE');}
 export function details(v:unknown,hash:string,p:RsProfile):asserts v is SceneDetails{
- keys(v,['contractVersion','sourceHash','licenseId','licenseVersion','processingLevel','processingBaseline','footprint','bands']);const d=v as unknown as SceneDetails;
- if(d.contractVersion!=='remote-scene-details/1'||d.sourceHash!==hash||d.licenseId!==p.license.id||d.licenseVersion!==p.license.version||d.processingLevel!==p.processingLevel)fail('SCENE_BINDING');text(d.processingBaseline);
+ keys(v,['contractVersion','dataset','sourceHash','licenseId','licenseVersion','processingLevel','processingBaseline','footprint','bands']);const d=v as unknown as SceneDetails;
+ if(d.contractVersion!=='remote-scene-details/1'||d.dataset!==p.dataset||d.sourceHash!==hash||d.licenseId!==p.license.id||d.licenseVersion!==p.license.version||d.processingLevel!==p.processingLevel)fail('SCENE_BINDING');text(d.processingBaseline);
  if(!d.footprint||!['Polygon','MultiPolygon'].includes(String(d.footprint.type))||!Array.isArray(d.bands)||!d.bands.length||d.bands.length>30)fail('SCENE_DETAILS');
  const names=new Set();for(const b of d.bands){keys(b,['band','resolutionM']);opaque(b.band);number(b.resolutionM,0.01,10000);if(names.has(b.band))fail('DUPLICATE_BAND');names.add(b.band);}
  if(Buffer.byteLength(JSON.stringify(d))>1048576)fail('SIZE');

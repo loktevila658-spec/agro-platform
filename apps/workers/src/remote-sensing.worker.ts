@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
+import type { Readable } from 'node:stream';
 import type { Pool } from 'pg';
 /** Versioned process boundary. Values are transient windows, never raster persistence. */
 export interface WindowBand {values:(number|null)[];valuesHash:string;sourceHash:string;sourceResolutionM:number;scale:number;offset:number;resampling:string;}
@@ -22,9 +23,9 @@ function freeze<T>(v:T):T{if(v&&typeof v==='object'){for(const x of Object.value
 function reject(code:string):never{throw new RasterFailure(code,false);}
 function instant(s:unknown):s is string{return typeof s==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,19)===s.slice(0,19);}
 function checkJob(j:RemoteJob,now:string){
- if(!instant(now)||!instant(j.scene?.snapshot?.capturedAt)||!instant(j.profile?.license?.validUntil)||j.profile?.contractVersion!=='remote-sensing-profile/1'||j.profile.processing.algorithmVersion!=='raster-indices/1')reject('INVALID_JOB');
+ if(!instant(now)||!instant(j.scene?.snapshot?.capturedAt)||!instant(j.profile?.license?.validUntil)||j.profile?.contractVersion!=='remote-sensing-profile/1'||j.profile.dataset!=='SENTINEL2_L2A'||j.profile.processing.algorithmVersion!=='raster-indices/1')reject('INVALID_JOB');
  const l=j.profile.license;
- if(!l.metadataStorage||!l.numericDerivedStorage||!l.transientProcessing||l.retention!=='IMMUTABLE_METADATA_NUMERIC_NO_RASTERS'||Date.parse(now)>Date.parse(l.validUntil))reject('LICENSE_UNAVAILABLE');
+ if(!l.metadataStorage||!l.perpetualMetadataAndNumericRetention||!l.numericDerivedStorage||!l.transientProcessing||l.retention!=='IMMUTABLE_METADATA_NUMERIC_NO_RASTERS'||Date.parse(now)>Date.parse(l.validUntil))reject('LICENSE_UNAVAILABLE');
  const age=Date.parse(now)-Date.parse(j.scene.snapshot.capturedAt);if(age<0||age>j.profile.maxAgeMs)reject('STALE_OR_UNKNOWN_SCENE');
  if(j.profile.windowAccess!=='CONFIGURED')reject('WINDOW_PROVIDER_UNAVAILABLE');
  if(j.profile.processing.formula==='TRUE_COLOR')reject('PREVIEW_PORT_UNAVAILABLE');
@@ -49,7 +50,7 @@ export function validateWindows(j:RemoteJob,b:RasterWindows){
  if(Buffer.byteLength(JSON.stringify(b))>16777216)reject('WINDOW_SIZE');
 }
 const RASTER_SCRIPT=String.raw`
-import sys,json,math,statistics,resource
+import sys,json,math,statistics,resource,os
 phase='INIT'
 def diagnostic(kind,value,tb):
  sys.stderr.write('RS_RASTER_STAGE:'+phase+':'+kind.__name__)
@@ -140,20 +141,22 @@ if vals:
  assert vertices(geom['coordinates'])<=5000
 phase='OUTPUT'
 mean=statistics.fmean(vals) if vals else None
-out={'status':status,'code':code,'mean':mean,'median':statistics.median(vals) if vals else None,'reportedMean':math.floor(mean/0.001+0.5)*0.001 if mean is not None else None,'validPixelPercent':coverage,'validPixelCount':len(vals),'fieldPixelCount':inside,'missingPixelCount':missing,'validGeometry':geom,'engine':{'algorithm':'raster-indices/1','gdal':gdal.VersionInfo(),'sampling':'CENTER_INTERSECTS'}}
-json.dump(out,sys.stdout,allow_nan=False,separators=(',',':'))
+out={'contractVersion':'remote-raster-result/1','status':status,'code':code,'mean':mean,'median':statistics.median(vals) if vals else None,'reportedMean':math.floor(mean/0.001+0.5)*0.001 if mean is not None else None,'validPixelPercent':coverage,'validPixelCount':len(vals),'fieldPixelCount':inside,'missingPixelCount':missing,'validGeometry':geom,'engine':{'algorithm':'raster-indices/1','gdal':gdal.VersionInfo(),'sampling':'CENTER_INTERSECTS'}}
+with os.fdopen(3,'w',encoding='utf-8') as result_pipe:
+ json.dump(out,result_pipe,allow_nan=False,separators=(',',':'))
 `;
 export async function processWindows(job:RemoteJob,windows:RasterWindows,python='/usr/bin/python3'):Promise<Record<string,any>>{
  validateWindows(job,windows);
  return new Promise((resolve,rejectPromise)=>{
-  const child=spawn(python,['-I','-c',RASTER_SCRIPT],{stdio:['pipe','pipe','pipe'],env:{PATH:'/usr/bin:/bin',PYTHONNOUSERSITE:'1',PROJ_NETWORK:'OFF',OPENBLAS_NUM_THREADS:'1',OMP_NUM_THREADS:'1'}});
-  let out='',diagnostic='',bytes=0,done=false;
+  const child=spawn(python,['-I','-c',RASTER_SCRIPT],{stdio:['pipe','pipe','pipe','pipe'],env:{PATH:'/usr/bin:/bin',PYTHONNOUSERSITE:'1',PROJ_NETWORK:'OFF',OPENBLAS_NUM_THREADS:'1',OMP_NUM_THREADS:'1'}});
+  let out='',diagnostic='',bytes=0,diagnosticBytes=0,done=false;
   const finish=(error?:Error,result?:Record<string,any>)=>{if(done)return;done=true;clearTimeout(timer);error?rejectPromise(error):resolve(result!);};
   const timer=setTimeout(()=>{child.kill('SIGKILL');finish(new RasterFailure('RASTER_TIMEOUT',true));},job.profile.timeoutMs);
   child.on('error',()=>finish(new RasterFailure('RASTER_RUNTIME_UNAVAILABLE',false)));
-  child.stdout.on('data',(d:Buffer)=>{bytes+=d.length;if(bytes>2097152){child.kill('SIGKILL');finish(new RasterFailure('RASTER_OUTPUT_LIMIT',false));}else out+=d.toString();});
+  (child.stdio[3] as Readable).on('data',(d:Buffer)=>{bytes+=d.length;if(bytes>2097152){child.kill('SIGKILL');finish(new RasterFailure('RASTER_OUTPUT_LIMIT',false));}else out+=d.toString();});
+  child.stdout.on('data',(d:Buffer)=>{diagnosticBytes+=d.length;if(diagnosticBytes>2097152){child.kill('SIGKILL');finish(new RasterFailure('RASTER_DIAGNOSTIC_LIMIT',false));}});
   child.stderr.on('data',(d:Buffer)=>{diagnostic=(diagnostic+d.toString()).slice(-1024);});child.stdin.on('error',()=>undefined);
-  child.on('close',(code,signal)=>{if(code!==0){const stage=diagnostic.match(/RS_RASTER_STAGE:(INIT|GEOMETRY|GRID|WINDOWS|SAMPLES|POLYGONIZE|OUTPUT):([A-Za-z_][A-Za-z0-9_]{0,59})/);return finish(new RasterFailure(stage?'RASTER_INVALID_'+stage[1]+'_'+stage[2]:'RASTER_INVALID_EXIT_'+String(code)+'_'+(signal??'NONE'),false));}try{const result=JSON.parse(out);if(!['CALCULATED','LOW_COVERAGE','UNCALCULATED'].includes(result.status)||typeof result.validPixelPercent!=='number'||!Number.isFinite(result.validPixelPercent))return finish(new RasterFailure('RASTER_INVALID',false));finish(undefined,result);}catch{finish(new RasterFailure('RASTER_INVALID_OUTPUT_JSON',false));}});
+  child.on('close',(code,signal)=>{if(code!==0){const stage=diagnostic.match(/RS_RASTER_STAGE:(INIT|GEOMETRY|GRID|WINDOWS|SAMPLES|POLYGONIZE|OUTPUT):([A-Za-z_][A-Za-z0-9_]{0,59})/);return finish(new RasterFailure(stage?'RASTER_INVALID_'+stage[1]+'_'+stage[2]:'RASTER_INVALID_EXIT_'+String(code)+'_'+(signal??'NONE'),false));}try{const result=JSON.parse(out);if(result.contractVersion!=='remote-raster-result/1'||!['CALCULATED','LOW_COVERAGE','UNCALCULATED'].includes(result.status)||typeof result.validPixelPercent!=='number'||!Number.isFinite(result.validPixelPercent))return finish(new RasterFailure('RASTER_INVALID',false));finish(undefined,result);}catch{finish(new RasterFailure('RASTER_INVALID_OUTPUT_JSON_'+bytes+'_'+(out.trim().charCodeAt(0)||0),false));}});
   child.stdin.end(JSON.stringify({job,windows}));
  });
 }

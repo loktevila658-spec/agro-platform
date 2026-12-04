@@ -6,9 +6,9 @@ export interface RsCommand { idempotencyKey:string; correlationId:string; causat
 export interface RsBase { organizationId:string; fieldSeasonId:string; reason:string; }
 export type RsFormula = 'NDVI'|'GNDVI'|'NDRE'|'EVI'|'SAVI'|'MSAVI2'|'NDMI'|'NDWI_GREEN_NIR'|'NBR'|'TRUE_COLOR';
 export interface RsProfile {
- contractVersion:'remote-sensing-profile/1'; id:string; version:string; approvalRef:string; fieldSeasonId:string;
+ contractVersion:'remote-sensing-profile/1'; dataset:'SENTINEL2_L2A'; id:string; version:string; approvalRef:string; fieldSeasonId:string;
  providerProfileId:string; provider:string; apiVersion:string; collection:string; processingLevel:'L2A';
- license:{id:string;version:string;approvalRef:string;termsRef:string;attribution:string;validUntil:string;metadataStorage:boolean;numericDerivedStorage:boolean;transientProcessing:boolean;retention:'IMMUTABLE_METADATA_NUMERIC_NO_RASTERS';};
+ license:{id:string;version:string;approvalRef:string;termsRef:string;attribution:string;validUntil:string;metadataStorage:boolean;numericDerivedStorage:boolean;transientProcessing:boolean;perpetualMetadataAndNumericRetention:boolean;retention:'IMMUTABLE_METADATA_NUMERIC_NO_RASTERS';};
  maxAgeMs:number; timeoutMs:number; maxSceneCloudPercent:number; windowAccess:'CONFIGURED'|'UNAVAILABLE';
  processing:{
   algorithmVersion:'raster-indices/1'; formula:RsFormula; formulaVersion:string;
@@ -22,7 +22,7 @@ export interface RsProfile {
  retry:{maxAttempts:number;delayMs:number;};
 }
 export interface SceneDetails {
- contractVersion:'remote-scene-details/1';sourceHash:string;licenseId:string;licenseVersion:string;
+ contractVersion:'remote-scene-details/1';dataset:'SENTINEL2_L2A';sourceHash:string;licenseId:string;licenseVersion:string;
  processingLevel:'L2A';processingBaseline:string;footprint:Record<string,unknown>;
  bands:{band:string;resolutionM:number}[];
 }
