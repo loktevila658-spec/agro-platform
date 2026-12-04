@@ -75,7 +75,7 @@ test('baseline, organization, identity, and audit framework migrations are order
   const migrations = await discoverMigrations(
     new URL('../migrations', import.meta.url),
   );
-  assert.deepEqual(migrations.map(({ version }) => version), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]);
+  assert.deepEqual(migrations.map(({ version }) => version), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]);
   assert.match(migrations[0].sql, /CREATE EXTENSION IF NOT EXISTS postgis/i);
   assert.doesNotMatch(
     migrations[0].sql,
@@ -184,3 +184,11 @@ test('actual fact schema preserves source uniqueness and immutable ownership',as
 test('scouting migration preserves immutable revisions and typed optional evidence',async()=>{const migrations=await discoverMigrations(new URL('../migrations',import.meta.url));const s=migrations[19].sql;for(const table of ['observation','revision','audit','outbox_event'])assert.match(s,new RegExp('CREATE TABLE scouting\\.'+table));assert.match(s,/geography\(Point,4326\)/);assert.match(s,/UNIQUE\(tenant_id,task_id\)/);assert.match(s,/immutable_revision/);assert.match(s,/DEFERRABLE INITIALLY DEFERRED/);});
 
 test('weather schema preserves source evidence, policies, exact inputs, corrections and atomic metadata',async()=>{const m=await discoverMigrations(new URL('../migrations',import.meta.url));const sql=m[20].sql;for(const table of ['policy','snapshot','ingestion','calculation','calculation_input','correction','audit','command_idempotency','outbox_event'])assert.match(sql,new RegExp('CREATE TABLE weather\\.'+table));assert.match(sql,/WEATHER_IMMUTABLE/);assert.match(sql,/UNIQUE\(tenant_id,field_season_id,profile_id,source_key\)/);assert.doesNotMatch(sql,/(?:INSERT INTO|UPDATE|DELETE FROM) (?:farm|gis|org|master_data)\./i);});
+
+
+test('remote sensing schema isolates derived observation data and immutable lineage',async()=>{
+ const m=await discoverMigrations(new URL('../migrations',import.meta.url));const sql=m[21].sql;
+ for(const table of ['profile','scene','job','job_state','result','anomaly','correction','audit','command_idempotency','outbox_event'])assert.match(sql,new RegExp('CREATE TABLE remote_sensing\\.'+table));
+ assert.match(sql,/REMOTE_SENSING_IMMUTABLE/);assert.match(sql,/UNIQUE\(tenant_id,job_id\)/);assert.match(sql,/geometry\(MultiPolygon,4326\)/);
+ assert.doesNotMatch(sql,/(?:INSERT INTO|UPDATE|DELETE FROM) (?:farm|gis|org|weather)\./i);
+});

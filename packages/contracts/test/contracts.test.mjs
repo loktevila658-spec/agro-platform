@@ -75,6 +75,13 @@ test('canonical OpenAPI declares the bootstrap and WP49-011 operations with exac
     {"method": "GET", "operationId": "offlineGisSources", "path": "/v1/offline-gis/sources", "responseSchemaName": "OfflineGisSources"},
     {method:'POST',operationId:'qrCodeCreate',path:'/v1/qr-codes',responseSchemaName:'QrIssueResponse'},
     {method:'POST',operationId:'qrResolve',path:'/v1/qr/resolve',responseSchemaName:'QrResolution'},
+    {"method":"GET","operationId":"remoteAnomalyList","path":"/v1/remote-sensing/anomalies","responseSchemaName":"RemoteSensingList"},
+    {"method":"POST","operationId":"remoteProcessingJobCreate","path":"/v1/remote-sensing/jobs","responseSchemaName":"RemoteSensingJob"},
+    {"method":"GET","operationId":"remoteProcessingJobRead","path":"/v1/remote-sensing/jobs/{id}","responseSchemaName":"RemoteSensingList"},
+    {"method":"GET","operationId":"remoteSceneList","path":"/v1/remote-sensing/scenes","responseSchemaName":"RemoteSensingList"},
+    {"method":"POST","operationId":"remoteSceneCorrect","path":"/v1/remote-sensing/scenes/corrections","responseSchemaName":"RemoteSensingJob"},
+    {"method":"POST","operationId":"remoteSceneSearch","path":"/v1/remote-sensing/scenes/search","responseSchemaName":"RemoteSensingCatalog"},
+    {"method":"GET","operationId":"remoteSeriesGet","path":"/v1/remote-sensing/series","responseSchemaName":"RemoteSensingList"},
     {"method":"GET","operationId":"scoutingList","path":"/v1/scouting/observations","responseSchemaName":"ScoutingList"},
     {"method":"POST","operationId":"scoutingCapture","path":"/v1/scouting/observations","responseSchemaName":"SyncPushResponse"},
     {"method":"GET","operationId":"scoutingContexts","path":"/v1/scouting/observations/capture-contexts","responseSchemaName":"ScoutingContextList"},
@@ -159,6 +166,12 @@ test('canonical event schema and single YAML catalog validate', async () => {
     {"name":"weather.ingestion.completed","version":"1.0.0","producer":"weather"},
     {"name":"weather.gdd.calculated","version":"1.0.0","producer":"weather"},
     {"name":"weather.snapshot.superseded","version":"1.0.0","producer":"weather"},
+    {"name":"remote_sensing.scene.registered","version":"1.0.0","producer":"remote-sensing"},
+    {"name":"remote_sensing.index.processed","version":"1.0.0","producer":"remote-sensing"},
+    {"name":"remote_sensing.anomaly.detected","version":"1.0.0","producer":"remote-sensing"},
+    {"name":"remote_sensing.scene.superseded","version":"1.0.0","producer":"remote-sensing"},
+    {"name":"remote_sensing.job.created","version":"1.0.0","producer":"remote-sensing"},
+
   ]);
   assert.deepEqual(Object.keys(contracts.sources).sort(), [
     'events/catalog/index.yaml',
