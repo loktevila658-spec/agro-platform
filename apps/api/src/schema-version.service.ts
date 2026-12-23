@@ -5,7 +5,7 @@ import { Injectable } from '@nestjs/common';
 
 const execFileAsync = promisify(execFile);
 
-export const EXPECTED_SCHEMA_VERSION = 22;
+export const EXPECTED_SCHEMA_VERSION = 23;
 
 export type SchemaVersionStatus = 'current' | 'behind' | 'ahead';
 

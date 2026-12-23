@@ -1501,6 +1501,375 @@ class QrResolveRequest {
   final String payload;
 }
 
+class QualityCustodyData {
+  const QualityCustodyData({
+    required this.eventType,
+    required this.fromCustodianId,
+    this.location,
+    this.locationRef,
+    this.sealNumber,
+    this.toCustodianId,
+  });
+
+  factory QualityCustodyData.fromJson(Map<String, Object?> json) => QualityCustodyData(
+        eventType: json['eventType'] as String,
+        fromCustodianId: json['fromCustodianId'] as String,
+        location: json['location'] == null ? null : QualitySampleLocation.fromJson(Map<String, Object?>.from(json['location'] as Map)),
+        locationRef: json['locationRef'] == null ? null : json['locationRef'] as String,
+        sealNumber: json['sealNumber'] == null ? null : json['sealNumber'] as String,
+        toCustodianId: json['toCustodianId'] == null ? null : json['toCustodianId'] as String,
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{'eventType': eventType, 'fromCustodianId': fromCustodianId, if (location != null) 'location': location, if (locationRef != null) 'locationRef': locationRef, if (sealNumber != null) 'sealNumber': sealNumber, if (toCustodianId != null) 'toCustodianId': toCustodianId};
+
+  final String eventType;
+  final String fromCustodianId;
+  final QualitySampleLocation? location;
+  final String? locationRef;
+  final String? sealNumber;
+  final String? toCustodianId;
+}
+
+class QualityCustodyEvent {
+  const QualityCustodyEvent({
+    required this.actorId,
+    required this.afterState,
+    this.beforeState,
+    required this.commandId,
+    required this.data,
+    required this.eventType,
+    required this.id,
+    required this.occurredAt,
+    required this.provenance,
+    required this.reason,
+    required this.recordedAt,
+    required this.version,
+  });
+
+  factory QualityCustodyEvent.fromJson(Map<String, Object?> json) => QualityCustodyEvent(
+        actorId: json['actorId'] as String,
+        afterState: json['afterState'] as Map<String, Object?>,
+        beforeState: json['beforeState'] == null ? null : json['beforeState'] as Map<String, Object?>,
+        commandId: json['commandId'] as String,
+        data: json['data'] as Map<String, Object?>,
+        eventType: json['eventType'] as String,
+        id: json['id'] as String,
+        occurredAt: json['occurredAt'] as String,
+        provenance: json['provenance'] as Map<String, Object?>,
+        reason: json['reason'] as String,
+        recordedAt: json['recordedAt'] as String,
+        version: json['version'] as String,
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{'actorId': actorId, 'afterState': afterState, if (beforeState != null) 'beforeState': beforeState, 'commandId': commandId, 'data': data, 'eventType': eventType, 'id': id, 'occurredAt': occurredAt, 'provenance': provenance, 'reason': reason, 'recordedAt': recordedAt, 'version': version};
+
+  final String actorId;
+  final Map<String, Object?> afterState;
+  final Map<String, Object?>? beforeState;
+  final String commandId;
+  final Map<String, Object?> data;
+  final String eventType;
+  final String id;
+  final String occurredAt;
+  final Map<String, Object?> provenance;
+  final String reason;
+  final String recordedAt;
+  final String version;
+}
+
+class QualityPlannedSampleAuthorization {
+  const QualityPlannedSampleAuthorization({
+    required this.actorId,
+    required this.deviceId,
+    required this.expiresAt,
+    required this.fieldId,
+    required this.fieldRevisionId,
+    required this.fieldSeasonId,
+    required this.fieldSeasonRevisionId,
+    required this.geometryVersionId,
+    required this.organizationId,
+    this.planned,
+    required this.planVersion,
+    required this.revoked,
+    required this.sampleId,
+    required this.scopeVersion,
+    required this.surveyId,
+    required this.surveyVersion,
+    required this.tenantId,
+    required this.validFrom,
+  });
+
+  factory QualityPlannedSampleAuthorization.fromJson(Map<String, Object?> json) => QualityPlannedSampleAuthorization(
+        actorId: json['actorId'] as String,
+        deviceId: json['deviceId'] as String,
+        expiresAt: json['expiresAt'] as String,
+        fieldId: json['fieldId'] as String,
+        fieldRevisionId: json['fieldRevisionId'] as String,
+        fieldSeasonId: json['fieldSeasonId'] as String,
+        fieldSeasonRevisionId: json['fieldSeasonRevisionId'] as String,
+        geometryVersionId: json['geometryVersionId'] as String,
+        organizationId: json['organizationId'] as String,
+        planned: json['planned'] == null ? null : QualitySamplePlannedPoint.fromJson(Map<String, Object?>.from(json['planned'] as Map)),
+        planVersion: json['planVersion'] as String,
+        revoked: json['revoked'] as bool,
+        sampleId: json['sampleId'] as String,
+        scopeVersion: (json['scopeVersion'] as num).toInt(),
+        surveyId: json['surveyId'] as String,
+        surveyVersion: json['surveyVersion'] as String,
+        tenantId: json['tenantId'] as String,
+        validFrom: json['validFrom'] as String,
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{'actorId': actorId, 'deviceId': deviceId, 'expiresAt': expiresAt, 'fieldId': fieldId, 'fieldRevisionId': fieldRevisionId, 'fieldSeasonId': fieldSeasonId, 'fieldSeasonRevisionId': fieldSeasonRevisionId, 'geometryVersionId': geometryVersionId, 'organizationId': organizationId, if (planned != null) 'planned': planned, 'planVersion': planVersion, 'revoked': revoked, 'sampleId': sampleId, 'scopeVersion': scopeVersion, 'surveyId': surveyId, 'surveyVersion': surveyVersion, 'tenantId': tenantId, 'validFrom': validFrom};
+
+  final String actorId;
+  final String deviceId;
+  final String expiresAt;
+  final String fieldId;
+  final String fieldRevisionId;
+  final String fieldSeasonId;
+  final String fieldSeasonRevisionId;
+  final String geometryVersionId;
+  final String organizationId;
+  final QualitySamplePlannedPoint? planned;
+  final String planVersion;
+  final bool revoked;
+  final String sampleId;
+  final int scopeVersion;
+  final String surveyId;
+  final String surveyVersion;
+  final String tenantId;
+  final String validFrom;
+}
+
+class QualitySampleData {
+  const QualitySampleData({
+    this.actual,
+    required this.collectedAt,
+    required this.collectorId,
+    this.container,
+    this.depth,
+    required this.fieldSeasonId,
+    required this.humanIdentifier,
+    this.note,
+    required this.organizationId,
+    this.planned,
+    this.quantity,
+    required this.sampleType,
+    this.sealNumber,
+  });
+
+  factory QualitySampleData.fromJson(Map<String, Object?> json) => QualitySampleData(
+        actual: json['actual'] == null ? null : QualitySampleLocation.fromJson(Map<String, Object?>.from(json['actual'] as Map)),
+        collectedAt: json['collectedAt'] as String,
+        collectorId: json['collectorId'] as String,
+        container: json['container'] == null ? null : json['container'] as String,
+        depth: json['depth'] == null ? null : QualitySampleQuantity.fromJson(Map<String, Object?>.from(json['depth'] as Map)),
+        fieldSeasonId: json['fieldSeasonId'] as String,
+        humanIdentifier: json['humanIdentifier'] as String,
+        note: json['note'] == null ? null : json['note'] as String,
+        organizationId: json['organizationId'] as String,
+        planned: json['planned'] == null ? null : QualitySamplePlannedPoint.fromJson(Map<String, Object?>.from(json['planned'] as Map)),
+        quantity: json['quantity'] == null ? null : QualitySampleQuantity.fromJson(Map<String, Object?>.from(json['quantity'] as Map)),
+        sampleType: json['sampleType'] as String,
+        sealNumber: json['sealNumber'] == null ? null : json['sealNumber'] as String,
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{if (actual != null) 'actual': actual, 'collectedAt': collectedAt, 'collectorId': collectorId, if (container != null) 'container': container, if (depth != null) 'depth': depth, 'fieldSeasonId': fieldSeasonId, 'humanIdentifier': humanIdentifier, if (note != null) 'note': note, 'organizationId': organizationId, if (planned != null) 'planned': planned, if (quantity != null) 'quantity': quantity, 'sampleType': sampleType, if (sealNumber != null) 'sealNumber': sealNumber};
+
+  final QualitySampleLocation? actual;
+  final String collectedAt;
+  final String collectorId;
+  final String? container;
+  final QualitySampleQuantity? depth;
+  final String fieldSeasonId;
+  final String humanIdentifier;
+  final String? note;
+  final String organizationId;
+  final QualitySamplePlannedPoint? planned;
+  final QualitySampleQuantity? quantity;
+  final String sampleType;
+  final String? sealNumber;
+}
+
+class QualitySampleHistory {
+  const QualitySampleHistory({
+    required this.events,
+  });
+
+  factory QualitySampleHistory.fromJson(Map<String, Object?> json) => QualitySampleHistory(
+        events: (json['events'] as List<Object?>).map((item) => QualityCustodyEvent.fromJson(Map<String, Object?>.from(item as Map))).toList(growable: false),
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{'events': events};
+
+  final List<QualityCustodyEvent> events;
+}
+
+class QualitySampleLocation {
+  const QualitySampleLocation({
+    required this.accuracyMetres,
+    required this.latitude,
+    required this.longitude,
+    required this.observedAt,
+    required this.provider,
+  });
+
+  factory QualitySampleLocation.fromJson(Map<String, Object?> json) => QualitySampleLocation(
+        accuracyMetres: json['accuracyMetres'] as num,
+        latitude: json['latitude'] as num,
+        longitude: json['longitude'] as num,
+        observedAt: json['observedAt'] as String,
+        provider: json['provider'] as String,
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{'accuracyMetres': accuracyMetres, 'latitude': latitude, 'longitude': longitude, 'observedAt': observedAt, 'provider': provider};
+
+  final num accuracyMetres;
+  final num latitude;
+  final num longitude;
+  final String observedAt;
+  final String provider;
+}
+
+class QualitySamplePlannedPoint {
+  const QualitySamplePlannedPoint({
+    required this.latitude,
+    required this.longitude,
+    required this.plannedAt,
+    required this.pointId,
+  });
+
+  factory QualitySamplePlannedPoint.fromJson(Map<String, Object?> json) => QualitySamplePlannedPoint(
+        latitude: json['latitude'] as num,
+        longitude: json['longitude'] as num,
+        plannedAt: json['plannedAt'] as String,
+        pointId: json['pointId'] as String,
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{'latitude': latitude, 'longitude': longitude, 'plannedAt': plannedAt, 'pointId': pointId};
+
+  final num latitude;
+  final num longitude;
+  final String plannedAt;
+  final String pointId;
+}
+
+class QualitySampleProjection {
+  const QualitySampleProjection({
+    required this.data,
+    required this.fieldSeasonId,
+    required this.id,
+    required this.lastEventId,
+    required this.organizationId,
+    required this.profile,
+    required this.recordedAt,
+    required this.sourceReferences,
+    required this.state,
+    required this.version,
+  });
+
+  factory QualitySampleProjection.fromJson(Map<String, Object?> json) => QualitySampleProjection(
+        data: QualitySampleData.fromJson(Map<String, Object?>.from(json['data'] as Map)),
+        fieldSeasonId: json['fieldSeasonId'] as String,
+        id: json['id'] as String,
+        lastEventId: json['lastEventId'] as String,
+        organizationId: json['organizationId'] as String,
+        profile: json['profile'] as Map<String, Object?>,
+        recordedAt: json['recordedAt'] as String,
+        sourceReferences: json['sourceReferences'] as Map<String, Object?>,
+        state: json['state'] as Map<String, Object?>,
+        version: (json['version'] as num).toInt(),
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{'data': data, 'fieldSeasonId': fieldSeasonId, 'id': id, 'lastEventId': lastEventId, 'organizationId': organizationId, 'profile': profile, 'recordedAt': recordedAt, 'sourceReferences': sourceReferences, 'state': state, 'version': version};
+
+  final QualitySampleData data;
+  final String fieldSeasonId;
+  final String id;
+  final String lastEventId;
+  final String organizationId;
+  final Map<String, Object?> profile;
+  final String recordedAt;
+  final Map<String, Object?> sourceReferences;
+  final Map<String, Object?> state;
+  final int version;
+}
+
+class QualitySampleQuantity {
+  const QualitySampleQuantity({
+    required this.uom,
+    required this.value,
+  });
+
+  factory QualitySampleQuantity.fromJson(Map<String, Object?> json) => QualitySampleQuantity(
+        uom: json['uom'] as String,
+        value: json['value'] as String,
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{'uom': uom, 'value': value};
+
+  final String uom;
+  final String value;
+}
+
+class QualitySampleRequest {
+  const QualitySampleRequest({
+    required this.command,
+    required this.scopeVersion,
+  });
+
+  factory QualitySampleRequest.fromJson(Map<String, Object?> json) => QualitySampleRequest(
+        command: SyncCommand.fromJson(Map<String, Object?>.from(json['command'] as Map)),
+        scopeVersion: (json['scopeVersion'] as num).toInt(),
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{'command': command, 'scopeVersion': scopeVersion};
+
+  final SyncCommand command;
+  final int scopeVersion;
+}
+
+class QualitySamplingContext {
+  const QualitySamplingContext({
+    required this.fieldSeasonId,
+    required this.organizationId,
+    required this.plannedSamples,
+    required this.profile,
+    required this.sourceReference,
+  });
+
+  factory QualitySamplingContext.fromJson(Map<String, Object?> json) => QualitySamplingContext(
+        fieldSeasonId: json['fieldSeasonId'] as String,
+        organizationId: json['organizationId'] as String,
+        plannedSamples: (json['plannedSamples'] as List<Object?>).map((item) => QualityPlannedSampleAuthorization.fromJson(Map<String, Object?>.from(item as Map))).toList(growable: false),
+        profile: json['profile'] as Map<String, Object?>,
+        sourceReference: json['sourceReference'] as Map<String, Object?>,
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{'fieldSeasonId': fieldSeasonId, 'organizationId': organizationId, 'plannedSamples': plannedSamples, 'profile': profile, 'sourceReference': sourceReference};
+
+  final String fieldSeasonId;
+  final String organizationId;
+  final List<QualityPlannedSampleAuthorization> plannedSamples;
+  final Map<String, Object?> profile;
+  final Map<String, Object?> sourceReference;
+}
+
+class QualitySamplingContexts {
+  const QualitySamplingContexts({
+    required this.items,
+  });
+
+  factory QualitySamplingContexts.fromJson(Map<String, Object?> json) => QualitySamplingContexts(
+        items: (json['items'] as List<Object?>).map((item) => QualitySamplingContext.fromJson(Map<String, Object?>.from(item as Map))).toList(growable: false),
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{'items': items};
+
+  final List<QualitySamplingContext> items;
+}
+
 class ReadinessResponse {
   const ReadinessResponse({
     required this.databaseStatus,
@@ -3052,6 +3421,27 @@ const List<EventDefinition> eventDefinitions = <EventDefinition>[
     producer: 'remote-sensing',
     consumers: <String>[],
     schema: <String, Object?>{'type': 'object', 'additionalProperties': false, 'properties': <String, Object?>{'eventId': <String, Object?>{'type': 'string'}, 'entityId': <String, Object?>{'type': 'string'}, 'revisionId': <String, Object?>{'type': 'string'}, 'revision': <String, Object?>{'type': 'string'}, 'tenantId': <String, Object?>{'type': 'string'}, 'actorId': <String, Object?>{'type': 'string'}, 'correlationId': <String, Object?>{'type': 'string'}, 'causationId': <String, Object?>{'type': 'string'}, 'occurredAt': <String, Object?>{'type': 'string'}}, 'required': <Object?>['eventId', 'entityId', 'revisionId', 'revision', 'tenantId', 'actorId', 'correlationId', 'causationId', 'occurredAt']},
+  ),
+  EventDefinition(
+    name: 'quality.sample.created',
+    version: '1.0.0',
+    producer: 'quality',
+    consumers: <String>[],
+    schema: <String, Object?>{'type': 'object', 'additionalProperties': false, 'properties': <String, Object?>{'eventId': <String, Object?>{'type': 'string'}, 'entityId': <String, Object?>{'type': 'string'}, 'custodyEventId': <String, Object?>{'type': 'string'}, 'revision': <String, Object?>{'type': 'string'}, 'tenantId': <String, Object?>{'type': 'string'}, 'actorId': <String, Object?>{'type': 'string'}, 'correlationId': <String, Object?>{'type': 'string'}, 'causationId': <String, Object?>{'type': 'string'}, 'occurredAt': <String, Object?>{'type': 'string'}}, 'required': <Object?>['eventId', 'entityId', 'custodyEventId', 'revision', 'tenantId', 'actorId', 'correlationId', 'causationId', 'occurredAt']},
+  ),
+  EventDefinition(
+    name: 'quality.sample.custody.recorded',
+    version: '1.0.0',
+    producer: 'quality',
+    consumers: <String>[],
+    schema: <String, Object?>{'type': 'object', 'additionalProperties': false, 'properties': <String, Object?>{'eventId': <String, Object?>{'type': 'string'}, 'entityId': <String, Object?>{'type': 'string'}, 'custodyEventId': <String, Object?>{'type': 'string'}, 'revision': <String, Object?>{'type': 'string'}, 'tenantId': <String, Object?>{'type': 'string'}, 'actorId': <String, Object?>{'type': 'string'}, 'correlationId': <String, Object?>{'type': 'string'}, 'causationId': <String, Object?>{'type': 'string'}, 'occurredAt': <String, Object?>{'type': 'string'}}, 'required': <Object?>['eventId', 'entityId', 'custodyEventId', 'revision', 'tenantId', 'actorId', 'correlationId', 'causationId', 'occurredAt']},
+  ),
+  EventDefinition(
+    name: 'quality.sample.received',
+    version: '1.0.0',
+    producer: 'quality',
+    consumers: <String>[],
+    schema: <String, Object?>{'type': 'object', 'additionalProperties': false, 'properties': <String, Object?>{'eventId': <String, Object?>{'type': 'string'}, 'entityId': <String, Object?>{'type': 'string'}, 'custodyEventId': <String, Object?>{'type': 'string'}, 'revision': <String, Object?>{'type': 'string'}, 'tenantId': <String, Object?>{'type': 'string'}, 'actorId': <String, Object?>{'type': 'string'}, 'correlationId': <String, Object?>{'type': 'string'}, 'causationId': <String, Object?>{'type': 'string'}, 'occurredAt': <String, Object?>{'type': 'string'}}, 'required': <Object?>['eventId', 'entityId', 'custodyEventId', 'revision', 'tenantId', 'actorId', 'correlationId', 'causationId', 'occurredAt']},
   )
 ];
 
@@ -3352,6 +3742,48 @@ class AgroPlatformApiClient {
     if (send == null) throw StateError('requestTransport is required for qrResolve');
     final json = await send(baseUri.resolve('/v1/qr/resolve'), 'POST', headers: <String, String>{if (authorization != null) 'Authorization': authorization, 'Content-Type': 'application/json'}, body: jsonEncode(body.toJson()));
     return QrResolution.fromJson(json);
+  }
+
+  Future<SyncPushResponse> qualitySampleCreate({required String authorization, required QualitySampleRequest body}) async {
+    final send = requestTransport;
+    if (send == null) throw StateError('requestTransport is required for qualitySampleCreate');
+    final json = await send(baseUri.resolve('/v1/quality/samples'), 'POST', headers: <String, String>{if (authorization != null) 'Authorization': authorization, 'Content-Type': 'application/json'}, body: jsonEncode(body.toJson()));
+    return SyncPushResponse.fromJson(json);
+  }
+
+  Future<QualitySamplingContexts> qualitySamplingContexts({required String authorization}) async {
+    final send = requestTransport;
+    if (send == null) throw StateError('requestTransport is required for qualitySamplingContexts');
+    final json = await send(baseUri.resolve('/v1/quality/samples/capture-contexts'), 'GET', headers: <String, String>{if (authorization != null) 'Authorization': authorization}, body: null);
+    return QualitySamplingContexts.fromJson(json);
+  }
+
+  Future<QualitySampleProjection> qualitySampleRead({required String id, required String authorization}) async {
+    final send = requestTransport;
+    if (send == null) throw StateError('requestTransport is required for qualitySampleRead');
+    final json = await send(baseUri.resolve('/v1/quality/samples/' + Uri.encodeComponent(id) + ''), 'GET', headers: <String, String>{if (authorization != null) 'Authorization': authorization}, body: null);
+    return QualitySampleProjection.fromJson(json);
+  }
+
+  Future<SyncPushResponse> qualitySampleReceive({required String id, required String authorization, required QualitySampleRequest body}) async {
+    final send = requestTransport;
+    if (send == null) throw StateError('requestTransport is required for qualitySampleReceive');
+    final json = await send(baseUri.resolve('/v1/quality/samples/' + Uri.encodeComponent(id) + '/commands/receivesample'), 'POST', headers: <String, String>{if (authorization != null) 'Authorization': authorization, 'Content-Type': 'application/json'}, body: jsonEncode(body.toJson()));
+    return SyncPushResponse.fromJson(json);
+  }
+
+  Future<SyncPushResponse> qualitySampleRecordCustodyEvent({required String id, required String authorization, required QualitySampleRequest body}) async {
+    final send = requestTransport;
+    if (send == null) throw StateError('requestTransport is required for qualitySampleRecordCustodyEvent');
+    final json = await send(baseUri.resolve('/v1/quality/samples/' + Uri.encodeComponent(id) + '/commands/recordcustodyevent'), 'POST', headers: <String, String>{if (authorization != null) 'Authorization': authorization, 'Content-Type': 'application/json'}, body: jsonEncode(body.toJson()));
+    return SyncPushResponse.fromJson(json);
+  }
+
+  Future<QualitySampleHistory> qualitySampleHistory({required String id, required String authorization}) async {
+    final send = requestTransport;
+    if (send == null) throw StateError('requestTransport is required for qualitySampleHistory');
+    final json = await send(baseUri.resolve('/v1/quality/samples/' + Uri.encodeComponent(id) + '/history'), 'GET', headers: <String, String>{if (authorization != null) 'Authorization': authorization}, body: null);
+    return QualitySampleHistory.fromJson(json);
   }
 
   Future<RemoteSensingList> remoteAnomalyList({required String fieldSeasonId, required String organizationId, required String authorization}) async {

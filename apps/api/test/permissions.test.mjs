@@ -1,3 +1,4 @@
+import {QUALITY_ACTIONS} from '../dist/modules/quality/quality-sampling.types.js';
 import { RS_ACTIONS } from '../dist/modules/remote-sensing/remote-sensing.types.js';
 import { WEATHER_ACTIONS } from '../dist/modules/agronomy/providers/weather.types.js';
 import { SCOUTING_ACTIONS } from '../dist/modules/scouting/scouting.types.js';
@@ -64,6 +65,7 @@ test('OrgService action registry stays synchronized with the canonical permissio
     readFile(resolve(repositoryRoot, 'apps/api/src/modules/org/org.service.ts'), 'utf8'),
   ]);
   assert.deepEqual([...RS_ACTIONS].sort(),allPermissions.filter(({action})=>action.startsWith('remote_sensing.')).map(({action})=>action).sort());
+  assert.deepEqual([...QUALITY_ACTIONS].sort(),allPermissions.filter(({action})=>action.startsWith('quality.sample.')).map(({action})=>action).sort());
   const catalog = allPermissions.filter(({action})=>action.startsWith('org.'));
   assert.deepEqual([...MASTER_ACTIONS].sort(),allPermissions.filter(({action})=>action.startsWith('master-data.')).map(({action})=>action).sort());
   assert.deepEqual([...GIS_ACTIONS].sort(),allPermissions.filter(({action})=>action.startsWith('gis.')).map(({action})=>action).sort());
@@ -163,6 +165,11 @@ test('allows configured catalog actions at their declared global or tenant scope
     {action:'remote_sensing.view',effect:'allow',scope:'tenant'},
     {action:'remote_sensing.process',effect:'allow',scope:'tenant'},
     {action:'remote_sensing.correct',effect:'allow',scope:'tenant'},
+    {action:'quality.sample.read',effect:'allow',scope:'tenant'},
+    {action:'quality.sample.collect',effect:'allow',scope:'tenant'},
+    {action:'quality.sample.custody',effect:'allow',scope:'tenant'},
+    {action:'quality.sample.receive',effect:'allow',scope:'tenant'},
+
 
 
 

@@ -56,3 +56,13 @@ compatibility requires server schema17 and mobile local4. Existing older mobile
 schemas1/2/3 upgrade transactionally; future schemas fail closed. Android is the
 accepted current native foundation profile; this WP does not add an iOS host,
 print engine, regulated marking integration or physical-device certification.
+
+## CR0102 canonical sample extension
+
+The approved early Quality owner adds `QualitySample` to the same wire version1,
+with the entity type included in the existing checksum input. Historical Material
+payload bytes/semantics are unchanged. Canonical sample preview/issuance calls
+QualitySamplingService under current owner authorization, never direct Quality or
+Agrochemistry SQL. A missing owner yields UNAVAILABLE and never fabricated acceptance.
+QualitySample UUID/label is stable through custody/receipt; changing custody cannot
+retarget a tag. Schema23 expands only the Identity Tags-owned type constraints.

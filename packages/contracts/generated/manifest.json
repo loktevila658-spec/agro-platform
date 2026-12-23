@@ -2,12 +2,12 @@
   "generator": "@agroplatform/contracts",
   "formatVersion": 1,
   "sources": {
-    "openapi/openapi.yaml": "7bb8466b3fefb151a1cbd802876581e19bc63953fd750fc8d4ae0efcc0954a60",
-    "events/catalog/index.yaml": "33063b4bcda15b984828759553df63867ae53ca2454d7912412682de21dceb33",
+    "openapi/openapi.yaml": "c63953258541bde859ceba06c304b476891fb41a4405af1c6f944cfdcc1e5c0d",
+    "events/catalog/index.yaml": "82a34071531da148999c50d06343e859f5bb008db50356e0c484ba2517649f7f",
     "events/schemas/event-catalog.schema.json": "f4e69757d5f24135c4578b3ef4b292895456a46b779178f071b763d01876957c"
   },
   "outputs": {
-    "generated/dart/contracts.dart": "37edc6192ab09e8054bb611b6de383507340f5079ad67305bc86518ffe1b23e3",
-    "src/generated/contracts.ts": "16dee04553df4aff1df83de1e5d49d2de117b215706c943ffcbaa60e936a2fee"
+    "generated/dart/contracts.dart": "0b9fbc8c1eb159ebc0157ae0a3997a313123652a5aa7e066cb0968b8a4fc0b3e",
+    "src/generated/contracts.ts": "2c92d7f2792fd90818c983e1fb11d6e3aceb286c1da5b0e11386d25daec18b78"
   }
 }

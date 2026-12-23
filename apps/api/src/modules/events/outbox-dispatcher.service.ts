@@ -75,6 +75,8 @@ export class OutboxDispatcherService implements OnModuleInit, OnModuleDestroy {
   private async discoverEvents(): Promise<void> {
     await this.pool.query(`
       INSERT INTO platform_events.outbox_delivery (source, event_id)
+      SELECT 'quality', id FROM quality.outbox_event
+      UNION ALL
       SELECT 'org', id FROM org.outbox_event
       UNION ALL
       SELECT 'identity', id FROM identity.outbox_event
@@ -128,7 +130,7 @@ export class OutboxDispatcherService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async loadEvent(source: EventSource, eventId: string): Promise<DomainEvent | undefined> {
-    const table = source === 'remote-sensing' ? 'remote_sensing.outbox_event' : source === 'weather' ? 'weather.outbox_event' : source === 'scouting' ? 'scouting.outbox_event' : source === 'org' ? 'org.outbox_event' : source === 'identity' ? 'identity.outbox_event' : source === 'master-data' ? 'master_data.outbox_event' : source === 'gis' ? 'gis.outbox_event' : source === 'land' ? 'land.outbox_event' : source === 'farm' ? 'farm.outbox_event' : source === 'tasks' ? 'tasks.outbox_event' : source === 'identity-tags' ? 'identity_tags.outbox_event' : source === 'agronomy-actual' ? 'agronomy.actual_outbox_event' : 'agronomy.outbox_event';
+    const table = source === 'quality' ? 'quality.outbox_event' : source === 'remote-sensing' ? 'remote_sensing.outbox_event' : source === 'weather' ? 'weather.outbox_event' : source === 'scouting' ? 'scouting.outbox_event' : source === 'org' ? 'org.outbox_event' : source === 'identity' ? 'identity.outbox_event' : source === 'master-data' ? 'master_data.outbox_event' : source === 'gis' ? 'gis.outbox_event' : source === 'land' ? 'land.outbox_event' : source === 'farm' ? 'farm.outbox_event' : source === 'tasks' ? 'tasks.outbox_event' : source === 'identity-tags' ? 'identity_tags.outbox_event' : source === 'agronomy-actual' ? 'agronomy.actual_outbox_event' : 'agronomy.outbox_event';
     const actorColumn = source === 'org' ? "payload->>'actorId'" : 'actor_id';
     const result = await this.pool.query<{
       id: string;

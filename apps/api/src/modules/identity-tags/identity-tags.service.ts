@@ -1,3 +1,5 @@
+import {Optional} from '@nestjs/common';
+import {QualitySamplingService} from '../quality/quality-sampling.service';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, OnModuleDestroy } from '@nestjs/common';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
@@ -12,17 +14,23 @@ function uuidv7(): string {
 }
 @Injectable()
 export class IdentityTagsService implements OnModuleDestroy {
-  constructor(@Inject(TAGS_POOL) private readonly pool: Pool, readonly registry: IdentityTagsRegistry, private readonly master: MasterDataService) {}
+  constructor(@Inject(TAGS_POOL) private readonly pool: Pool, readonly registry: IdentityTagsRegistry, private readonly master: MasterDataService, @Optional() private readonly quality?: QualitySamplingService) {}
   async onModuleDestroy(): Promise<void> { await this.pool.end(); }
   private local(): void { if (process.env.AGRO_DEPLOYMENT_MODE !== 'LOCAL_PRIMARY') throw new ForbiddenException('LOCAL_PRIMARY_REQUIRED'); }
   private async projection(actor: TagActor, ref: TagIdentity): Promise<TagResolution> {
     try {
+      if(ref.entityType==='QualitySample') {
+        if(!this.quality)return {...ref,status:'UNAVAILABLE'};
+        const sample=await this.quality.read({tenantId:actor.tenantId,userId:actor.subjectId,deviceId:'',sessionId:''},ref.entityId);
+        const data=sample.data as Record<string,unknown>;
+        return {...ref,status:'RESOLVED',code:String(data.humanIdentifier),active:true};
+      }
       const entity = await this.master.read(actor, 'Material', ref.entityId);
       if (entity.active !== true) return {...ref, status: 'UNAVAILABLE'};
       return {...ref, status: 'RESOLVED', name: String(entity.name), code: String(entity.code), active: true};
     } catch (error) {
       // Same result for absent and foreign-tenant IDs; never swallow policy errors.
-      if (error instanceof Error && error.message === 'MASTER_DATA_NOT_FOUND') return {...ref, status: 'UNAVAILABLE'};
+      if (error instanceof Error && ['MASTER_DATA_NOT_FOUND','QUALITY_SAMPLE_UNAVAILABLE'].includes(error.message)) return {...ref, status: 'UNAVAILABLE'};
       if (error instanceof Error && error.message === 'MASTER_DATA_FORBIDDEN') throw new ForbiddenException('QR_FORBIDDEN');
       throw error;
     }
@@ -47,7 +55,7 @@ export class IdentityTagsService implements OnModuleDestroy {
       const previous = (await tx.query('SELECT * FROM identity_tags.command_idempotency WHERE tenant_id=$1 AND idempotency_key=$2', [actor.tenantId, context.idempotencyKey])).rows[0];
       if (previous && (previous.actor_id !== actor.subjectId || previous.entity_id !== ref.entityId || previous.entity_type !== ref.entityType)) throw new ConflictException('QR_IDEMPOTENCY_CONFLICT');
       // DOC10 code uniqueness and DOC18 reprint: repeated requests do not mint a second tag.
-      await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1,31))', [`${actor.tenantId}:Material:${ref.entityId}`]);
+      await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1,31))', [`${actor.tenantId}:${ref.entityType}:${ref.entityId}`]);
       const existing = (await tx.query('SELECT id FROM identity_tags.tag WHERE tenant_id=$1 AND entity_type=$2 AND entity_id=$3', [actor.tenantId, ref.entityType, ref.entityId])).rows[0];
       const qrCodeId: string = existing?.id ?? uuidv7();
       if (!existing) {

@@ -75,6 +75,12 @@ test('canonical OpenAPI declares the bootstrap and WP49-011 operations with exac
     {"method": "GET", "operationId": "offlineGisSources", "path": "/v1/offline-gis/sources", "responseSchemaName": "OfflineGisSources"},
     {method:'POST',operationId:'qrCodeCreate',path:'/v1/qr-codes',responseSchemaName:'QrIssueResponse'},
     {method:'POST',operationId:'qrResolve',path:'/v1/qr/resolve',responseSchemaName:'QrResolution'},
+    {"method":"POST","operationId":"qualitySampleCreate","path":"/v1/quality/samples","responseSchemaName":"SyncPushResponse"},
+    {"method":"GET","operationId":"qualitySamplingContexts","path":"/v1/quality/samples/capture-contexts","responseSchemaName":"QualitySamplingContexts"},
+    {"method":"GET","operationId":"qualitySampleRead","path":"/v1/quality/samples/{id}","responseSchemaName":"QualitySampleProjection"},
+    {"method":"POST","operationId":"qualitySampleReceive","path":"/v1/quality/samples/{id}/commands/receivesample","responseSchemaName":"SyncPushResponse"},
+    {"method":"POST","operationId":"qualitySampleRecordCustodyEvent","path":"/v1/quality/samples/{id}/commands/recordcustodyevent","responseSchemaName":"SyncPushResponse"},
+    {"method":"GET","operationId":"qualitySampleHistory","path":"/v1/quality/samples/{id}/history","responseSchemaName":"QualitySampleHistory"},
     {"method":"GET","operationId":"remoteAnomalyList","path":"/v1/remote-sensing/anomalies","responseSchemaName":"RemoteSensingList"},
     {"method":"POST","operationId":"remoteProcessingJobCreate","path":"/v1/remote-sensing/jobs","responseSchemaName":"RemoteSensingJob"},
     {"method":"GET","operationId":"remoteProcessingJobRead","path":"/v1/remote-sensing/jobs/{id}","responseSchemaName":"RemoteSensingList"},
@@ -171,6 +177,10 @@ test('canonical event schema and single YAML catalog validate', async () => {
     {"name":"remote_sensing.anomaly.detected","version":"1.0.0","producer":"remote-sensing"},
     {"name":"remote_sensing.scene.superseded","version":"1.0.0","producer":"remote-sensing"},
     {"name":"remote_sensing.job.created","version":"1.0.0","producer":"remote-sensing"},
+    {"name":"quality.sample.created","version":"1.0.0","producer":"quality"},
+    {"name":"quality.sample.custody.recorded","version":"1.0.0","producer":"quality"},
+    {"name":"quality.sample.received","version":"1.0.0","producer":"quality"},
+
 
   ]);
   assert.deepEqual(Object.keys(contracts.sources).sort(), [

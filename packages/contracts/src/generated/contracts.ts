@@ -445,7 +445,7 @@ export interface OrganizationUnitResponse {
 
 export interface QrIssueRequest {
   readonly entityId: string;
-  readonly entityType: 'Material';
+  readonly entityType: 'Material' | 'QualitySample';
 }
 
 export interface QrIssueResponse {
@@ -458,7 +458,7 @@ export interface QrResolution {
   readonly active?: boolean;
   readonly code?: string;
   readonly entityId: string;
-  readonly entityType: 'Material';
+  readonly entityType: 'Material' | 'QualitySample';
   readonly name?: string;
   readonly status: 'RESOLVED' | 'UNAVAILABLE';
   readonly version: number;
@@ -466,6 +466,121 @@ export interface QrResolution {
 
 export interface QrResolveRequest {
   readonly payload: string;
+}
+
+export interface QualityCustodyData {
+  readonly eventType: 'SEALED' | 'HANDED_OVER' | 'RECEIVED' | 'LOST' | 'DAMAGED' | 'TAMPERED';
+  readonly fromCustodianId: string;
+  readonly location?: QualitySampleLocation;
+  readonly locationRef?: string;
+  readonly sealNumber?: string;
+  readonly toCustodianId?: string;
+}
+
+export interface QualityCustodyEvent {
+  readonly actorId: string;
+  readonly afterState: Readonly<Record<string, unknown>>;
+  readonly beforeState?: Readonly<Record<string, unknown>>;
+  readonly commandId: string;
+  readonly data: Readonly<Record<string, unknown>>;
+  readonly eventType: string;
+  readonly id: string;
+  readonly occurredAt: string;
+  readonly provenance: Readonly<Record<string, unknown>>;
+  readonly reason: string;
+  readonly recordedAt: string;
+  readonly version: string;
+}
+
+export interface QualityPlannedSampleAuthorization {
+  readonly actorId: string;
+  readonly deviceId: string;
+  readonly expiresAt: string;
+  readonly fieldId: string;
+  readonly fieldRevisionId: string;
+  readonly fieldSeasonId: string;
+  readonly fieldSeasonRevisionId: string;
+  readonly geometryVersionId: string;
+  readonly organizationId: string;
+  readonly planned?: QualitySamplePlannedPoint;
+  readonly planVersion: string;
+  readonly revoked: boolean;
+  readonly sampleId: string;
+  readonly scopeVersion: number;
+  readonly surveyId: string;
+  readonly surveyVersion: string;
+  readonly tenantId: string;
+  readonly validFrom: string;
+}
+
+export interface QualitySampleData {
+  readonly actual?: QualitySampleLocation;
+  readonly collectedAt: string;
+  readonly collectorId: string;
+  readonly container?: string;
+  readonly depth?: QualitySampleQuantity;
+  readonly fieldSeasonId: string;
+  readonly humanIdentifier: string;
+  readonly note?: string;
+  readonly organizationId: string;
+  readonly planned?: QualitySamplePlannedPoint;
+  readonly quantity?: QualitySampleQuantity;
+  readonly sampleType: 'SOIL' | 'PLANT';
+  readonly sealNumber?: string;
+}
+
+export interface QualitySampleHistory {
+  readonly events: readonly QualityCustodyEvent[];
+}
+
+export interface QualitySampleLocation {
+  readonly accuracyMetres: number;
+  readonly latitude: number;
+  readonly longitude: number;
+  readonly observedAt: string;
+  readonly provider: string;
+}
+
+export interface QualitySamplePlannedPoint {
+  readonly latitude: number;
+  readonly longitude: number;
+  readonly plannedAt: string;
+  readonly pointId: string;
+}
+
+export interface QualitySampleProjection {
+  readonly data: QualitySampleData;
+  readonly fieldSeasonId: string;
+  readonly id: string;
+  readonly lastEventId: string;
+  readonly organizationId: string;
+  readonly profile: Readonly<Record<string, unknown>>;
+  readonly recordedAt: string;
+  readonly sourceReferences: Readonly<Record<string, unknown>>;
+  readonly state: Readonly<Record<string, unknown>>;
+  readonly version: number;
+}
+
+export interface QualitySampleQuantity {
+  readonly uom: string;
+  readonly value: string;
+}
+
+export interface QualitySampleRequest {
+  readonly command: SyncCommand;
+  readonly scopeVersion: number;
+}
+
+export interface QualitySamplingContext {
+  readonly fieldSeasonId: string;
+  readonly organizationId: string;
+  readonly plannedSamples: readonly QualityPlannedSampleAuthorization[];
+  readonly profile: Readonly<Record<string, unknown>>;
+  readonly sourceReference: Readonly<Record<string, unknown>>;
+}
+
+export interface QualitySamplingContexts {
+  readonly items: readonly QualitySamplingContext[];
 }
 
 export interface ReadinessResponse {
@@ -2542,6 +2657,156 @@ export const EVENT_DEFINITIONS: readonly EventDefinition[] = [
         "occurredAt"
       ]
     }
+  },
+  {
+    "name": "quality.sample.created",
+    "version": "1.0.0",
+    "producer": "quality",
+    "consumers": [],
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "custodyEventId": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "tenantId": {
+          "type": "string"
+        },
+        "actorId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "causationId": {
+          "type": "string"
+        },
+        "occurredAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "eventId",
+        "entityId",
+        "custodyEventId",
+        "revision",
+        "tenantId",
+        "actorId",
+        "correlationId",
+        "causationId",
+        "occurredAt"
+      ]
+    }
+  },
+  {
+    "name": "quality.sample.custody.recorded",
+    "version": "1.0.0",
+    "producer": "quality",
+    "consumers": [],
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "custodyEventId": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "tenantId": {
+          "type": "string"
+        },
+        "actorId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "causationId": {
+          "type": "string"
+        },
+        "occurredAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "eventId",
+        "entityId",
+        "custodyEventId",
+        "revision",
+        "tenantId",
+        "actorId",
+        "correlationId",
+        "causationId",
+        "occurredAt"
+      ]
+    }
+  },
+  {
+    "name": "quality.sample.received",
+    "version": "1.0.0",
+    "producer": "quality",
+    "consumers": [],
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "custodyEventId": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "tenantId": {
+          "type": "string"
+        },
+        "actorId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "causationId": {
+          "type": "string"
+        },
+        "occurredAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "eventId",
+        "entityId",
+        "custodyEventId",
+        "revision",
+        "tenantId",
+        "actorId",
+        "correlationId",
+        "causationId",
+        "occurredAt"
+      ]
+    }
   }
 ];
 
@@ -2965,6 +3230,66 @@ export class AgroPlatformApiClient {
     const response = await this.transport(url.toString(), { method: 'POST', headers, body: requestBody });
     if (!response.ok) throw new Error(`qrResolve failed with HTTP ${response.status}`);
     return await response.json() as QrResolution;
+  }
+
+  async qualitySampleCreate(authorization: string, body: QualitySampleRequest): Promise<SyncPushResponse> {
+    const url = new URL(`${this.baseUrl}/v1/quality/samples`);
+    const headers: Record<string, string> = {};
+    if (authorization !== undefined) headers["Authorization"] = String(authorization);
+    headers['Content-Type'] = 'application/json';
+    const requestBody = JSON.stringify(body);
+    const response = await this.transport(url.toString(), { method: 'POST', headers, body: requestBody });
+    if (!response.ok) throw new Error(`qualitySampleCreate failed with HTTP ${response.status}`);
+    return await response.json() as SyncPushResponse;
+  }
+
+  async qualitySamplingContexts(authorization: string): Promise<QualitySamplingContexts> {
+    const url = new URL(`${this.baseUrl}/v1/quality/samples/capture-contexts`);
+    const headers: Record<string, string> = {};
+    if (authorization !== undefined) headers["Authorization"] = String(authorization);
+    const response = await this.transport(url.toString(), { method: 'GET', headers });
+    if (!response.ok) throw new Error(`qualitySamplingContexts failed with HTTP ${response.status}`);
+    return await response.json() as QualitySamplingContexts;
+  }
+
+  async qualitySampleRead(id: string, authorization: string): Promise<QualitySampleProjection> {
+    const url = new URL(`${this.baseUrl}/v1/quality/samples/${encodeURIComponent(String(id))}`);
+    const headers: Record<string, string> = {};
+    if (authorization !== undefined) headers["Authorization"] = String(authorization);
+    const response = await this.transport(url.toString(), { method: 'GET', headers });
+    if (!response.ok) throw new Error(`qualitySampleRead failed with HTTP ${response.status}`);
+    return await response.json() as QualitySampleProjection;
+  }
+
+  async qualitySampleReceive(id: string, authorization: string, body: QualitySampleRequest): Promise<SyncPushResponse> {
+    const url = new URL(`${this.baseUrl}/v1/quality/samples/${encodeURIComponent(String(id))}/commands/receivesample`);
+    const headers: Record<string, string> = {};
+    if (authorization !== undefined) headers["Authorization"] = String(authorization);
+    headers['Content-Type'] = 'application/json';
+    const requestBody = JSON.stringify(body);
+    const response = await this.transport(url.toString(), { method: 'POST', headers, body: requestBody });
+    if (!response.ok) throw new Error(`qualitySampleReceive failed with HTTP ${response.status}`);
+    return await response.json() as SyncPushResponse;
+  }
+
+  async qualitySampleRecordCustodyEvent(id: string, authorization: string, body: QualitySampleRequest): Promise<SyncPushResponse> {
+    const url = new URL(`${this.baseUrl}/v1/quality/samples/${encodeURIComponent(String(id))}/commands/recordcustodyevent`);
+    const headers: Record<string, string> = {};
+    if (authorization !== undefined) headers["Authorization"] = String(authorization);
+    headers['Content-Type'] = 'application/json';
+    const requestBody = JSON.stringify(body);
+    const response = await this.transport(url.toString(), { method: 'POST', headers, body: requestBody });
+    if (!response.ok) throw new Error(`qualitySampleRecordCustodyEvent failed with HTTP ${response.status}`);
+    return await response.json() as SyncPushResponse;
+  }
+
+  async qualitySampleHistory(id: string, authorization: string): Promise<QualitySampleHistory> {
+    const url = new URL(`${this.baseUrl}/v1/quality/samples/${encodeURIComponent(String(id))}/history`);
+    const headers: Record<string, string> = {};
+    if (authorization !== undefined) headers["Authorization"] = String(authorization);
+    const response = await this.transport(url.toString(), { method: 'GET', headers });
+    if (!response.ok) throw new Error(`qualitySampleHistory failed with HTTP ${response.status}`);
+    return await response.json() as QualitySampleHistory;
   }
 
   async remoteAnomalyList(fieldSeasonId: string, organizationId: string, authorization: string): Promise<RemoteSensingList> {

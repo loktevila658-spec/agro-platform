@@ -1,0 +1,107 @@
+import 'reflect-metadata';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {randomUUID,generateKeyPairSync,sign} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+import {mkdtemp,writeFile,chmod,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {resolve,join,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import pg from 'pg';
+import {Module,UnauthorizedException} from '@nestjs/common';
+import {NestFactory} from '@nestjs/core';
+import {FarmService} from '../dist/modules/farm/farm.service.js';
+import {FarmRegistry} from '../dist/modules/farm/farm.registry.js';
+import {GisService} from '../dist/modules/gis/gis.service.js';
+import {GisRegistry} from '../dist/modules/gis/gis.registry.js';
+import {MasterDataService} from '../dist/modules/master-data/master-data.service.js';
+import {MasterDataRegistry} from '../dist/modules/master-data/master-data.registry.js';
+import {SyncService} from '../dist/modules/sync/sync.service.js';
+import {SyncRegistry} from '../dist/modules/sync/sync.registry.js';
+import {QualitySamplingService} from '../dist/modules/quality/quality-sampling.service.js';
+import {QualitySamplingRepository} from '../dist/modules/quality/quality-sampling.repository.js';
+import {QualitySamplingRegistry} from '../dist/modules/quality/quality-sampling.registry.js';
+import {QualitySamplingSync} from '../dist/modules/quality/quality-sampling.sync.js';
+import {QualitySamplingController} from '../dist/modules/quality/quality-sampling.controller.js';
+import {IdentityTagsService} from '../dist/modules/identity-tags/identity-tags.service.js';
+import {IdentityTagsRegistry} from '../dist/modules/identity-tags/identity-tags.registry.js';
+import {InboxService} from '../dist/modules/events/inbox.service.js';
+import {OutboxDispatcherService} from '../dist/modules/events/outbox-dispatcher.service.js';
+import {uuidv7} from '../dist/modules/quality/quality-sampling.validation.js';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
+const docker=args=>spawnSync('docker',args,{cwd:root,encoding:'utf8'});
+const ok=(r,why)=>assert.equal(r.status,0,`${why}\n${r.stdout}\n${r.stderr}`);
+test('Quality owner real PostGIS/Sync/HTTP, exact planned offline identity, immutable custody, receipt and atomic retry',{timeout:900000},async t=>{
+ const container=`agro-cr0102-quality-${process.pid}`,password='quality_isolated_fixture_only';
+ const temp=await mkdtemp(join(tmpdir(),'agro-quality-')),wrapper=join(temp,'psql');let pool,started=false;
+ const envNames=['AGRO_DEPLOYMENT_MODE','SYNC_CURSOR_KEY','SYNC_GRANT_PRIVATE_KEY','SYNC_GRANT_PUBLIC_KEY'];const old=Object.fromEntries(envNames.map(k=>[k,process.env[k]]));
+ try{
+ process.env.AGRO_DEPLOYMENT_MODE='LOCAL_PRIMARY';process.env.SYNC_CURSOR_KEY='quality-isolated-cursor-test-only-32bytes';delete process.env.SYNC_GRANT_PUBLIC_KEY;
+ process.env.SYNC_GRANT_PRIVATE_KEY=generateKeyPairSync('ed25519').privateKey.export({type:'pkcs8',format:'pem'}).toString();
+ await writeFile(wrapper,`#!/bin/sh\nexec docker exec -i ${container} psql "$@"\n`);await chmod(wrapper,0o700);
+ const image=process.env.POSTGIS_TEST_IMAGE??'agroplatform/wp49-003-postgis:test';
+ if(docker(['image','inspect',image]).status!==0){assert.ok(!process.env.POSTGIS_TEST_IMAGE);ok(docker(['build','--tag',image,'--file','database/test/Dockerfile.postgis','.']),'PostGIS build');}
+ ok(docker(['run','--detach','--rm','--publish','127.0.0.1::5432','--volume',`${root}:${root}:ro`,'--name',container,'--env',`POSTGRES_PASSWORD=${password}`,'--env','POSTGRES_DB=agro_test',image]),'PostGIS start');started=true;
+ const port=docker(['inspect','--format','{{(index (index .NetworkSettings.Ports "5432/tcp") 0).HostPort}}',container]);ok(port,'port');
+ pool=new pg.Pool({connectionString:`postgresql://postgres:${password}@127.0.0.1:${port.stdout.trim()}/agro_test`,connectionTimeoutMillis:1000});let ready=false;
+ for(let i=0;i<100;i++){try{await pool.query('SELECT 1');ready=true;break;}catch{}await new Promise(r=>setTimeout(r,100));}assert.equal(ready,true);
+ const migrated=spawnSync(process.execPath,['database/migrate.mjs'],{cwd:root,encoding:'utf8',env:{...process.env,DATABASE_URL:'postgresql:///agro_test?host=%2Fvar%2Frun%2Fpostgresql&user=postgres',PSQL_BIN:wrapper}});ok(migrated,'migrations');assert.match(migrated.stdout,/migration 23 applied/);
+ const tenantId=randomUUID(),userId=randomUUID(),deviceId=randomUUID(),organizationId=randomUUID(),otherTenant=randomUUID(),labId=randomUUID();
+ const a={tenantId,userId,deviceId,sessionId:randomUUID()},owner={tenantId,subjectId:userId},at='2026-01-01T00:00:00Z';
+ await pool.query("INSERT INTO org.tenant(id,code,name,timezone,created_by) VALUES($1,'QUALITY','Fixture','UTC',$2)",[tenantId,userId]);
+ await pool.query("INSERT INTO org.organization(id,tenant_id,code,name,organization_type,created_by) VALUES($1,$2,'QUALITY','Fixture','FARM',$3)",[organizationId,tenantId,userId]);
+ const fr=new FarmRegistry(),gr=new GisRegistry(),mr=new MasterDataRegistry();fr.installPolicy(async()=>true);gr.installPolicy(async()=>true);mr.installPolicy(async()=>true);mr.registerSourcePolicy({tenantId,version:1,dataOwnerId:userId,stewardId:userId,fields:{}});
+ const gis=new GisService(pool,gr),farm=new FarmService(pool,fr,undefined,gis),master=new MasterDataService(pool,mr,undefined),ctx=()=>({idempotencyKey:randomUUID(),correlationId:'quality-fixed-demo',causationId:'isolated-fixture'});
+ const shape={type:'MultiPolygon',coordinates:[[[[36,54],[36.01,54],[36.01,54.01],[36,54.01],[36,54]]]]};
+ const geom=await gis.propose(owner,{expectedVersion:'0',geometry:shape,source:{type:'MANUAL',sourceCrs:'EPSG:4326',capturedAt:at},reason:'Fixture geometry'},ctx());await gis.decide(owner,{geometryId:geom.geometryId,versionId:geom.versionId,expectedVersion:'1',decision:'APPROVED',effectiveAt:at,reason:'Fixture approval'},ctx());
+ const field=await farm.createField(owner,{organizationId,code:'QF',data:{name:'Fixture',nominalAreaHa:'10',status:'ACTIVE',geometryVersionId:geom.versionId,allocations:[]},effectiveAt:at,reason:'Fixture'},ctx());
+ const season=await farm.createSeason(owner,{organizationId,data:{name:'Fixture',year:2026,startDate:'2026-01-01',endDate:'2026-12-31',status:'ACTIVE'},effectiveAt:at,reason:'Fixture'},ctx());
+ const fs=await farm.createFieldSeason(owner,{fieldId:field.entityId,seasonId:season.entityId,data:{plannedAreaHa:'10',status:'ACTIVE'},effectiveAt:at,reason:'Fixture'},ctx());
+ const ids=Array.from({length:8},()=>uuidv7());let allowed=true,clock=Date.now();
+ const plans=ids.map(sampleId=>({sampleId,tenantId,actorId:userId,deviceId,organizationId,fieldSeasonId:fs.entityId,fieldId:field.entityId,fieldRevisionId:field.revisionId,fieldSeasonRevisionId:fs.revisionId,geometryVersionId:geom.versionId,surveyId:uuidv7(),surveyVersion:'1',planVersion:'1',scopeVersion:1,validFrom:new Date(clock-60000).toISOString(),expiresAt:new Date(clock+3600000).toISOString(),revoked:false}));
+ const profile={version:'explicit-test-profile/1',requireSeal:false,quantityRequired:false,quantityUnits:[],depthUnits:[],receiptConditions:['NORMAL']};
+ const registry=new QualitySamplingRegistry();registry.install({authorize:async(actor,_action,org)=>allowed&&actor.tenantId===tenantId&&actor.userId===userId&&org===organizationId,captureScopes:async()=>[{organizationId,fieldSeasonId:fs.entityId}],profile:async()=>profile,party:async(_tx,_actor,id,org)=>[userId,labId].includes(id)?{id,tenantId,organizationId:org,kind:id===labId?'LAB':'PERSON',version:'isolated-party/1',authorizedActorIds:[userId]}:undefined,plannedSamples:async()=>plans,offlineTtlSeconds:300,now:()=>clock});
+ const repository=new QualitySamplingRepository(pool),service=new QualitySamplingService(repository,registry,farm,gis,master),sr=new SyncRegistry();new QualitySamplingSync(sr,service).onModuleInit();
+ const secondActor={...a,deviceId:randomUUID(),sessionId:randomUUID()},secondAuth='Bearer isolated-second-fixture';
+ const auth='Bearer isolated-identity-fixture',sync=new SyncService(pool,sr,{async authenticate(token){if(token===secondAuth)return {...secondActor};if(token!==auth)throw new UnauthorizedException();return {...a};}});
+ await sync.register(auth,{deviceId,installationId:randomUUID(),schemaVersion:1});
+ await sync.register(secondAuth,{deviceId:secondActor.deviceId,installationId:randomUUID(),schemaVersion:1});
+ const bootstrap=await sync.bootstrap(auth,{deviceId,schemaVersion:1});const grant=bootstrap.grants.find(g=>g.commands.includes('QualitySample.CreateSample'));assert.ok(grant.signedEnvelope);assert.deepEqual(grant.owners,ids.map(id=>`QualitySample:${id}`).sort());
+ let seq=0;
+ function command(action,key,data,version=0,offline=false){const cid=uuidv7();return {localCommandId:cid,idempotencyKey:cid,deviceSeq:++seq,type:`QualitySample.${action}`,commandVersion:1,aggregate:{type:'QualitySample',id:key},baseVersion:version,observedAt:at,offlineAuthId:offline?grant.id:'online',payload:{reason:'Explicit fixture action',data},provenance:{correlationId:'quality-fixed-demo',...(offline?{qualityOfflineGrant:grant.signedEnvelope,qualitySamplePlan:structuredClone(plans.find(p=>p.sampleId===key))}:{})},attachments:[]};}
+ const data=(sampleType='SOIL',label=uuidv7())=>({organizationId,fieldSeasonId:fs.entityId,sampleType,humanIdentifier:label,collectorId:userId,collectedAt:at});
+ const send=async c=>(await sync.push(auth,{deviceId,scopeVersion:1,schemaVersion:1,commands:[c]})).results[0];
+ const accept=async c=>{const r=await send(c);assert.equal(r.status,'ACCEPTED',JSON.stringify(r));return r.canonical;};
+ let original,captured;
+ await t.test('finite planned sample capture and platform/owner replay accept one canonical fact',async()=>{original=command('CreateSample',ids[0],data(),0,true);captured=await accept(original);assert.equal(captured.id,ids[0]);assert.equal(captured.sourceReferences.fieldSeason.fieldId,field.entityId);assert.deepEqual((await send(original)).canonical,captured);assert.equal((await pool.query('SELECT count(*) FROM quality.sample')).rows[0].count,'1');const direct=await repository.transaction(tx=>service.apply(tx,a,original));assert.deepEqual(direct.canonical,captured);assert.deepEqual(direct.changes,[]);});
+ await t.test('unknown sample/foreign FieldSeason, revoked or expired grant and changed survey deny including replay',async()=>{
+ assert.equal((await send(command('CreateSample',uuidv7(),data(),0,true))).status,'REJECTED');
+ assert.equal((await send(command('CreateSample',ids[1],{...data(),fieldSeasonId:uuidv7()},0,true))).status,'REJECTED');
+ plans[0].revoked=true;await assert.rejects(send(original));plans[0].revoked=false;
+ clock+=600000;await assert.rejects(send(original));clock-=600000;
+ const stale=command('CreateSample',ids[2],data(),0,true);plans[2].surveyVersion='2';assert.equal((await send(stale)).status,'REJECTED');plans[2].surveyVersion='1';
+ allowed=false;await assert.rejects(send(original));allowed=true;
+ });
+ await t.test('soil/plant actual owner, ordered custody and explicit receiving lab; repeat and concurrent receipt have one winner',async()=>{
+ await accept(command('CreateSample',ids[3],data('PLANT')));
+ const transfer=command('RecordCustodyEvent',captured.id,{eventType:'HANDED_OVER',fromCustodianId:userId,toCustodianId:labId},1);const transit=await accept(transfer);assert.equal(transit.state.stage,'IN_TRANSIT');assert.equal(transit.state.custodianId,userId);assert.deepEqual((await send(transfer)).canonical,transit);
+ assert.equal((await send(command('RecordCustodyEvent',captured.id,{eventType:'RECEIVED',fromCustodianId:userId,toCustodianId:labId},2))).status,'REJECTED');
+ const first=command('ReceiveSample',captured.id,{eventType:'RECEIVED',fromCustodianId:userId,toCustodianId:labId},2),second=command('ReceiveSample',captured.id,{eventType:'RECEIVED',fromCustodianId:userId,toCustodianId:labId},2);
+ const result=await Promise.all([send(first),sync.push(secondAuth,{deviceId:secondActor.deviceId,scopeVersion:1,schemaVersion:1,commands:[second]}).then(r=>r.results[0])]);assert.deepEqual(result.map(x=>x.status).sort(),['ACCEPTED','CONFLICT']);assert.equal((await service.read(a,captured.id)).state.stage,'RECEIVED_BY_LAB');assert.equal((await service.history(a,captured.id)).length,3);assert.equal((await pool.query("SELECT count(*) FROM quality.custody_event WHERE sample_id=$1 AND event_type='RECEIVED_BY_LAB'",[captured.id])).rows[0].count,'1');
+ });
+ await t.test('exceptions append without deletion, foreign tenants and unauthorized recipients deny',async()=>{
+ const r=await accept(command('CreateSample',ids[4],data()));await accept(command('RecordCustodyEvent',r.id,{eventType:'DAMAGED',fromCustodianId:userId},1));await accept(command('RecordCustodyEvent',r.id,{eventType:'HANDED_OVER',fromCustodianId:userId,toCustodianId:labId},2));assert.equal((await send(command('ReceiveSample',r.id,{eventType:'RECEIVED',fromCustodianId:userId,toCustodianId:labId},3))).status,'REJECTED');assert.equal((await service.read(a,r.id)).state.condition,'DAMAGED');
+ await assert.rejects(service.read({...a,tenantId:otherTenant},captured.id));
+ assert.equal((await send(command('RecordCustodyEvent',ids[3],{eventType:'HANDED_OVER',fromCustodianId:userId,toCustodianId:randomUUID()},1))).status,'REJECTED');
+ for(const table of ['sample','custody_event','command_receipt','audit','outbox_event','sampling_profile'])await assert.rejects(pool.query(`DELETE FROM quality.${table}`),/QUALITY_IMMUTABLE/);
+ });
+ await t.test('forced outbox failure rolls back sample/custody/audit/receipt and retry creates no duplicate',async()=>{
+ const c=command('CreateSample',ids[5],data());await assert.rejects(repository.transaction(async tx=>{const wrapped=Object.create(tx);wrapped.query=(sql,...args)=>String(sql).startsWith('INSERT INTO quality.outbox_event')?Promise.reject(Error('forced outbox failure')):tx.query(sql,...args);await service.apply(wrapped,a,c);}),/forced outbox failure/);
+ assert.equal((await pool.query('SELECT count(*) FROM quality.sample WHERE id=$1',[ids[5]])).rows[0].count,'0');await accept(c);assert.equal((await pool.query('SELECT count(*) FROM quality.audit WHERE sample_id=$1',[ids[5]])).rows[0].count,'1');
+ });
+ await t.test('canonical QR resolves through real Quality, retains Material boundary and deduplicates label issuance',async()=>{const tr=new IdentityTagsRegistry();tr.installPolicy(async()=>true);const tags=new IdentityTagsService(pool,tr,master,service);const r=await tags.issue(owner,{entityType:'QualitySample',entityId:captured.id},{idempotencyKey:'quality-qr-fixture',correlationId:'quality-fixed-demo'});assert.equal((await tags.resolve(owner,{payload:r.payload})).code,captured.data.humanIdentifier);assert.equal((await tags.issue(owner,{entityType:'QualitySample',entityId:captured.id},{idempotencyKey:'quality-qr-fixture-2',correlationId:'quality-fixed-demo'})).qrCodeId,r.qrCodeId);});
+ await t.test('authenticated HTTP uses real owner reads/history/current authorization',async()=>{class Fixture{}Module({controllers:[QualitySamplingController],providers:[{provide:QualitySamplingService,useValue:service},{provide:SyncService,useValue:sync}]})(Fixture);const app=await NestFactory.create(Fixture,{logger:false});await app.listen(0,'127.0.0.1');try{const url=await app.getUrl();assert.equal((await fetch(`${url}/v1/quality/samples/${captured.id}`)).status,401);const response=await fetch(`${url}/v1/quality/samples/${captured.id}`,{headers:{authorization:auth}});assert.equal(response.status,200);assert.equal((await response.json()).state.stage,'RECEIVED_BY_LAB');assert.equal((await(await fetch(`${url}/v1/quality/samples/${captured.id}/history`,{headers:{authorization:auth}})).json()).events.length,3);}finally{await app.close();}});
+ await t.test('actual outbox/inbox delivery failure and retry do not duplicate events',async()=>{let fail=true,count=0;const dispatcher=new OutboxDispatcherService(pool,[{name:'quality-actual-fixture',async handle(_tx,e){if(e.source!=='quality')return;if(fail){fail=false;throw Error('delivery fixture');}count++;}}],new InboxService(pool));await dispatcher.dispatchAvailable();await pool.query("UPDATE platform_events.outbox_delivery SET next_attempt_at=clock_timestamp() WHERE source='quality' AND delivered_at IS NULL");await dispatcher.dispatchAvailable();const delivered=count;await dispatcher.dispatchAvailable();assert.ok(count>0);assert.equal(count,delivered);});
+ await t.test('geometry supersession rejects the old exact offline planned sample without canonical mutation',async()=>{const c=command('CreateSample',ids[6],data(),0,true);const g=await gis.propose(owner,{geometryId:geom.geometryId,expectedVersion:'2',geometry:shape,source:{type:'MANUAL',sourceCrs:'EPSG:4326',capturedAt:at},reason:'Fixture new geometry'},ctx());await gis.decide(owner,{geometryId:g.geometryId,versionId:g.versionId,expectedVersion:'3',decision:'APPROVED',effectiveAt:new Date(clock-1000).toISOString(),reason:'Fixture supersession'},ctx());assert.equal((await send(c)).status,'REJECTED');assert.equal((await pool.query('SELECT count(*) FROM quality.sample WHERE id=$1',[ids[6]])).rows[0].count,'0');});
+ }finally{if(pool)await pool.end();if(started)docker(['rm','--force',container]);await rm(temp,{recursive:true,force:true});for(const [k,v]of Object.entries(old))if(v===undefined)delete process.env[k];else process.env[k]=v;}
+});

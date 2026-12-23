@@ -24,3 +24,11 @@ test('checksum is not authentication; a forged valid identity still requires cur
  await assert.rejects(registry.authorize(actor,'*'));
  assert.throws(()=>registry.installPolicy(async()=>true));
 });
+
+test('canonical QualitySample uses the same opaque version without altering historical Material bytes',()=>{
+ const sample=encodePayload('QualitySample',id);
+ assert.notEqual(sample,vector);
+ assert.deepEqual(decodePayload(sample),{version:1,entityType:'QualitySample',entityId:id});
+ assert.equal(encodePayload('Material',id),vector);
+ assert.throws(()=>decodePayload(sample.replace('QualitySample','SoilSample')));
+});

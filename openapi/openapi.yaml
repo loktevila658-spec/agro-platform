@@ -6,6 +6,192 @@ servers:
   - url: http://localhost:3000
     description: WP49-001 local bootstrap shell
 paths:
+  "/v1/quality/samples":
+    "post":
+      "operationId": "qualitySampleCreate"
+      "description": "CR0102 approved DOC39 SOIL/PLANT owner, quality-sampling/1. Current tenant/owner permission quality.sample.collect; LOCAL_PRIMARY; existing versioned SyncCommand/atomic receipt path. Offline requires exact preplanned QualitySample UUID and current signed finite authorization in provenance."
+      "parameters":
+        -
+          "$ref": "#/components/parameters/IdentityAuthorization"
+      "responses":
+        "200":
+          "description": "Authorized owner result or existing per-command conflict/rejection outcome"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/SyncPushResponse"
+        "400":
+          "description": "Invalid input"
+        "401":
+          "description": "Authentication required"
+        "403":
+          "description": "Current authorization denied"
+        "404":
+          "description": "Sample unavailable"
+        "409":
+          "description": "Version, context or idempotency conflict"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/QualitySampleRequest"
+  "/v1/quality/samples/capture-contexts":
+    "get":
+      "operationId": "qualitySamplingContexts"
+      "description": "CR0102 approved DOC39 SOIL/PLANT owner, quality-sampling/1. Current tenant/owner permission quality.sample.collect; LOCAL_PRIMARY; existing versioned SyncCommand/atomic receipt path. Offline requires exact preplanned QualitySample UUID and current signed finite authorization in provenance."
+      "parameters":
+        -
+          "$ref": "#/components/parameters/IdentityAuthorization"
+      "responses":
+        "200":
+          "description": "Authorized owner result or existing per-command conflict/rejection outcome"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/QualitySamplingContexts"
+        "400":
+          "description": "Invalid input"
+        "401":
+          "description": "Authentication required"
+        "403":
+          "description": "Current authorization denied"
+        "404":
+          "description": "Sample unavailable"
+        "409":
+          "description": "Version, context or idempotency conflict"
+  "/v1/quality/samples/{id}":
+    "get":
+      "operationId": "qualitySampleRead"
+      "description": "CR0102 approved DOC39 SOIL/PLANT owner, quality-sampling/1. Current tenant/owner permission quality.sample.read; LOCAL_PRIMARY; existing versioned SyncCommand/atomic receipt path. Offline requires exact preplanned QualitySample UUID and current signed finite authorization in provenance."
+      "parameters":
+        -
+          "$ref": "#/components/parameters/IdentityAuthorization"
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+      "responses":
+        "200":
+          "description": "Authorized owner result or existing per-command conflict/rejection outcome"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/QualitySampleProjection"
+        "400":
+          "description": "Invalid input"
+        "401":
+          "description": "Authentication required"
+        "403":
+          "description": "Current authorization denied"
+        "404":
+          "description": "Sample unavailable"
+        "409":
+          "description": "Version, context or idempotency conflict"
+  "/v1/quality/samples/{id}/history":
+    "get":
+      "operationId": "qualitySampleHistory"
+      "description": "CR0102 approved DOC39 SOIL/PLANT owner, quality-sampling/1. Current tenant/owner permission quality.sample.read; LOCAL_PRIMARY; existing versioned SyncCommand/atomic receipt path. Offline requires exact preplanned QualitySample UUID and current signed finite authorization in provenance."
+      "parameters":
+        -
+          "$ref": "#/components/parameters/IdentityAuthorization"
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+      "responses":
+        "200":
+          "description": "Authorized owner result or existing per-command conflict/rejection outcome"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/QualitySampleHistory"
+        "400":
+          "description": "Invalid input"
+        "401":
+          "description": "Authentication required"
+        "403":
+          "description": "Current authorization denied"
+        "404":
+          "description": "Sample unavailable"
+        "409":
+          "description": "Version, context or idempotency conflict"
+  "/v1/quality/samples/{id}/commands/recordcustodyevent":
+    "post":
+      "operationId": "qualitySampleRecordCustodyEvent"
+      "description": "CR0102 approved DOC39 SOIL/PLANT owner, quality-sampling/1. Current tenant/owner permission quality.sample.custody; LOCAL_PRIMARY; existing versioned SyncCommand/atomic receipt path. Offline requires exact preplanned QualitySample UUID and current signed finite authorization in provenance."
+      "parameters":
+        -
+          "$ref": "#/components/parameters/IdentityAuthorization"
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+      "responses":
+        "200":
+          "description": "Authorized owner result or existing per-command conflict/rejection outcome"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/SyncPushResponse"
+        "400":
+          "description": "Invalid input"
+        "401":
+          "description": "Authentication required"
+        "403":
+          "description": "Current authorization denied"
+        "404":
+          "description": "Sample unavailable"
+        "409":
+          "description": "Version, context or idempotency conflict"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/QualitySampleRequest"
+  "/v1/quality/samples/{id}/commands/receivesample":
+    "post":
+      "operationId": "qualitySampleReceive"
+      "description": "CR0102 approved DOC39 SOIL/PLANT owner, quality-sampling/1. Current tenant/owner permission quality.sample.receive; LOCAL_PRIMARY; existing versioned SyncCommand/atomic receipt path. Offline requires exact preplanned QualitySample UUID and current signed finite authorization in provenance."
+      "parameters":
+        -
+          "$ref": "#/components/parameters/IdentityAuthorization"
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+      "responses":
+        "200":
+          "description": "Authorized owner result or existing per-command conflict/rejection outcome"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/SyncPushResponse"
+        "400":
+          "description": "Invalid input"
+        "401":
+          "description": "Authentication required"
+        "403":
+          "description": "Current authorization denied"
+        "404":
+          "description": "Sample unavailable"
+        "409":
+          "description": "Version, context or idempotency conflict"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/QualitySampleRequest"
   "/v1/remote-sensing/anomalies":
     "get":
       "operationId": "remoteAnomalyList"
@@ -1863,6 +2049,306 @@ components:
       schema:
         type: string
   schemas:
+    "QualitySampleLocation":
+      "type": "object"
+      "additionalProperties": false
+      "properties":
+        "latitude":
+          "type": "number"
+        "longitude":
+          "type": "number"
+        "accuracyMetres":
+          "type": "number"
+        "provider":
+          "type": "string"
+        "observedAt":
+          "type": "string"
+      "required":
+        - "latitude"
+        - "longitude"
+        - "accuracyMetres"
+        - "provider"
+        - "observedAt"
+    "QualitySamplePlannedPoint":
+      "type": "object"
+      "additionalProperties": false
+      "properties":
+        "pointId":
+          "type": "string"
+        "latitude":
+          "type": "number"
+        "longitude":
+          "type": "number"
+        "plannedAt":
+          "type": "string"
+      "required":
+        - "pointId"
+        - "latitude"
+        - "longitude"
+        - "plannedAt"
+    "QualitySampleQuantity":
+      "type": "object"
+      "additionalProperties": false
+      "properties":
+        "value":
+          "type": "string"
+        "uom":
+          "type": "string"
+      "required":
+        - "value"
+        - "uom"
+    "QualitySampleData":
+      "type": "object"
+      "additionalProperties": false
+      "properties":
+        "organizationId":
+          "type": "string"
+        "fieldSeasonId":
+          "type": "string"
+        "sampleType":
+          "type": "string"
+          "enum":
+            - "SOIL"
+            - "PLANT"
+        "humanIdentifier":
+          "type": "string"
+        "collectorId":
+          "type": "string"
+        "collectedAt":
+          "type": "string"
+        "planned":
+          "$ref": "#/components/schemas/QualitySamplePlannedPoint"
+        "actual":
+          "$ref": "#/components/schemas/QualitySampleLocation"
+        "quantity":
+          "$ref": "#/components/schemas/QualitySampleQuantity"
+        "depth":
+          "$ref": "#/components/schemas/QualitySampleQuantity"
+        "container":
+          "type": "string"
+        "sealNumber":
+          "type": "string"
+        "note":
+          "type": "string"
+      "required":
+        - "organizationId"
+        - "fieldSeasonId"
+        - "sampleType"
+        - "humanIdentifier"
+        - "collectorId"
+        - "collectedAt"
+    "QualityCustodyData":
+      "type": "object"
+      "additionalProperties": false
+      "properties":
+        "eventType":
+          "type": "string"
+          "enum":
+            - "SEALED"
+            - "HANDED_OVER"
+            - "RECEIVED"
+            - "LOST"
+            - "DAMAGED"
+            - "TAMPERED"
+        "fromCustodianId":
+          "type": "string"
+        "toCustodianId":
+          "type": "string"
+        "sealNumber":
+          "type": "string"
+        "location":
+          "$ref": "#/components/schemas/QualitySampleLocation"
+        "locationRef":
+          "type": "string"
+      "required":
+        - "eventType"
+        - "fromCustodianId"
+    "QualitySampleRequest":
+      "type": "object"
+      "additionalProperties": false
+      "properties":
+        "scopeVersion":
+          "type": "integer"
+        "command":
+          "$ref": "#/components/schemas/SyncCommand"
+      "required":
+        - "scopeVersion"
+        - "command"
+    "QualitySampleProjection":
+      "type": "object"
+      "additionalProperties": false
+      "properties":
+        "id":
+          "type": "string"
+        "organizationId":
+          "type": "string"
+        "fieldSeasonId":
+          "type": "string"
+        "version":
+          "type": "integer"
+        "data":
+          "$ref": "#/components/schemas/QualitySampleData"
+        "sourceReferences":
+          "type": "object"
+        "profile":
+          "type": "object"
+        "state":
+          "type": "object"
+        "lastEventId":
+          "type": "string"
+        "recordedAt":
+          "type": "string"
+      "required":
+        - "id"
+        - "organizationId"
+        - "fieldSeasonId"
+        - "version"
+        - "data"
+        - "sourceReferences"
+        - "profile"
+        - "state"
+        - "lastEventId"
+        - "recordedAt"
+    "QualitySampleHistory":
+      "type": "object"
+      "additionalProperties": false
+      "properties":
+        "events":
+          "type": "array"
+          "items":
+            "$ref": "#/components/schemas/QualityCustodyEvent"
+      "required":
+        - "events"
+    "QualityCustodyEvent":
+      "type": "object"
+      "additionalProperties": false
+      "properties":
+        "id":
+          "type": "string"
+        "version":
+          "type": "string"
+        "eventType":
+          "type": "string"
+        "actorId":
+          "type": "string"
+        "occurredAt":
+          "type": "string"
+        "recordedAt":
+          "type": "string"
+        "data":
+          "type": "object"
+        "beforeState":
+          "type": "object"
+        "afterState":
+          "type": "object"
+        "provenance":
+          "type": "object"
+        "reason":
+          "type": "string"
+        "commandId":
+          "type": "string"
+      "required":
+        - "id"
+        - "version"
+        - "eventType"
+        - "actorId"
+        - "occurredAt"
+        - "recordedAt"
+        - "data"
+        - "afterState"
+        - "provenance"
+        - "reason"
+        - "commandId"
+    "QualitySamplingContext":
+      "type": "object"
+      "additionalProperties": false
+      "properties":
+        "organizationId":
+          "type": "string"
+        "fieldSeasonId":
+          "type": "string"
+        "sourceReference":
+          "type": "object"
+        "profile":
+          "type": "object"
+        "plannedSamples":
+          "type": "array"
+          "items":
+            "$ref": "#/components/schemas/QualityPlannedSampleAuthorization"
+      "required":
+        - "organizationId"
+        - "fieldSeasonId"
+        - "sourceReference"
+        - "profile"
+        - "plannedSamples"
+    "QualityPlannedSampleAuthorization":
+      "type": "object"
+      "additionalProperties": false
+      "properties":
+        "sampleId":
+          "type": "string"
+        "tenantId":
+          "type": "string"
+        "actorId":
+          "type": "string"
+        "deviceId":
+          "type": "string"
+        "organizationId":
+          "type": "string"
+        "fieldSeasonId":
+          "type": "string"
+        "fieldId":
+          "type": "string"
+        "fieldRevisionId":
+          "type": "string"
+        "fieldSeasonRevisionId":
+          "type": "string"
+        "geometryVersionId":
+          "type": "string"
+        "surveyId":
+          "type": "string"
+        "surveyVersion":
+          "type": "string"
+        "planVersion":
+          "type": "string"
+        "validFrom":
+          "type": "string"
+        "expiresAt":
+          "type": "string"
+        "scopeVersion":
+          "type": "integer"
+        "revoked":
+          "type": "boolean"
+        "planned":
+          "$ref": "#/components/schemas/QualitySamplePlannedPoint"
+      "required":
+        - "sampleId"
+        - "tenantId"
+        - "actorId"
+        - "deviceId"
+        - "organizationId"
+        - "fieldSeasonId"
+        - "fieldId"
+        - "fieldRevisionId"
+        - "fieldSeasonRevisionId"
+        - "geometryVersionId"
+        - "surveyId"
+        - "surveyVersion"
+        - "planVersion"
+        - "validFrom"
+        - "expiresAt"
+        - "scopeVersion"
+        - "revoked"
+    "QualitySamplingContexts":
+      "type": "object"
+      "additionalProperties": false
+      "properties":
+        "items":
+          "type": "array"
+          "items":
+            "$ref": "#/components/schemas/QualitySamplingContext"
+      "required":
+        - "items"
     "RemoteSensingProcessRequest":
       "type": "object"
       "additionalProperties": false
@@ -2922,6 +3408,7 @@ components:
           type: string
           enum:
             - Material
+            - QualitySample
         entityId:
           type: string
       required:
@@ -2937,6 +3424,7 @@ components:
           type: string
           enum:
             - Material
+            - QualitySample
         entityId:
           type: string
         status:

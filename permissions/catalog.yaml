@@ -279,3 +279,19 @@ permissions:
     effect: allow
     scope: tenant
     description: Explicit current scoped remote sensing policy; no default grant.
+  - action: quality.sample.read
+    effect: allow
+    scope: tenant
+    description: Quality sampling action; trusted current organization and party scope required.
+  - action: quality.sample.collect
+    effect: allow
+    scope: tenant
+    description: Quality sampling action; trusted current organization and party scope required.
+  - action: quality.sample.custody
+    effect: allow
+    scope: tenant
+    description: Quality sampling action; trusted current organization and party scope required.
+  - action: quality.sample.receive
+    effect: allow
+    scope: tenant
+    description: Quality sampling action; trusted current organization and party scope required.

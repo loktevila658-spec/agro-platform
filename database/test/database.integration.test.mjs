@@ -175,6 +175,8 @@ test('clean, repeated, PostGIS, API, and invalid-state migration behavior', asyn
     assert.match(first.stdout,/migration 20 applied/);
     assert.match(first.stdout,/migration 21 applied/);
     assert.match(first.stdout,/migration 22 applied/);
+    assert.match(first.stdout,/migration 23 applied/);
+    for(const name of ['sampling_profile','sample','sample_head','custody_event','command_receipt','audit','outbox_event'])assert.equal(query(container,databaseUrl,`SELECT to_regclass('quality.${name}') IS NOT NULL;`),'t');
     for(const name of ['profile','scene','job','job_state','result','anomaly','correction','audit','command_idempotency','outbox_event'])assert.equal(query(container,databaseUrl,`SELECT to_regclass('remote_sensing.${name}') IS NOT NULL;`),'t');
     for(const name of ['policy','snapshot','ingestion','calculation','calculation_input','correction','audit','command_idempotency','outbox_event'])assert.equal(query(container,databaseUrl,`SELECT to_regclass('weather.${name}') IS NOT NULL;`),'t');
     for(const name of ['observation','revision','audit','outbox_event'])assert.equal(query(container,databaseUrl,`SELECT to_regclass('scouting.${name}') IS NOT NULL;`),'t');
@@ -204,6 +206,7 @@ test('clean, repeated, PostGIS, API, and invalid-state migration behavior', asyn
     assert.match(second.stdout, /migration 20 already applied/);
     assert.match(second.stdout, /migration 21 already applied/);
     assert.match(second.stdout, /migration 22 already applied/);
+    assert.match(second.stdout, /migration 23 already applied/);
     assert.equal(query(container,databaseUrl,"SELECT count(*) FROM information_schema.tables WHERE table_schema='offline_gis'"),'4');
 
     assert.equal(
@@ -212,7 +215,7 @@ test('clean, repeated, PostGIS, API, and invalid-state migration behavior', asyn
         databaseUrl,
         'SELECT current_version FROM platform_meta.schema_version;',
       ),
-      '22',
+      '23',
     );
     assert.equal(query(container,databaseUrl,"SELECT count(*) FROM information_schema.tables WHERE table_schema='master_data' AND table_name IN ('source_policy','unit_of_measure','material','revision','command_idempotency','outbox_event');"), '6');
     assert.match(
@@ -229,7 +232,7 @@ test('clean, repeated, PostGIS, API, and invalid-state migration behavior', asyn
         databaseUrl,
         'SELECT COUNT(*) FROM platform_meta.schema_migrations;',
       ),
-      '22',
+      '23',
     );
 
     assert.equal(
@@ -297,8 +300,8 @@ test('clean, repeated, PostGIS, API, and invalid-state migration behavior', asyn
     assert.equal(response.status, 200);
     const body = await response.json();
     assert.deepEqual(body, {
-      schemaVersion: 22,
-      expectedSchemaVersion: 22,
+      schemaVersion: 23,
+      expectedSchemaVersion: 23,
       postgisVersion: body.postgisVersion,
       status: 'current',
     });

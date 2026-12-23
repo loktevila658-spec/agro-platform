@@ -6,14 +6,14 @@ export function strictObject(value: unknown, fields: string[]): asserts value is
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== fields.length || fields.some(k => !Object.hasOwn(value, k))) throw new BadRequestException('QR_INVALID_PAYLOAD');
 }
 function identity(type: unknown, id: unknown): TagIdentity {
-  if (type !== 'Material') throw new BadRequestException('QR_TYPE_UNSUPPORTED');
+  if (type !== 'Material' && type !== 'QualitySample') throw new BadRequestException('QR_TYPE_UNSUPPORTED');
   if (typeof id !== 'string' || !TAG_UUID.test(id)) throw new BadRequestException('QR_INVALID_ID');
   return { version: 1, entityType: type, entityId: id };
 }
-function checksum(id: string): string { return createHash('sha256').update(`v1/Material/${id}`, 'utf8').digest('hex'); }
+function checksum(type: string, id: string): string { return createHash('sha256').update(`v1/${type}/${id}`, 'utf8').digest('hex'); }
 export function encodePayload(type: unknown, id: unknown): string {
   const ref = identity(type, id);
-  return `agro://v1/${ref.entityType}/${ref.entityId}?c=${checksum(ref.entityId)}`;
+  return `agro://v1/${ref.entityType}/${ref.entityId}?c=${checksum(ref.entityType, ref.entityId)}`;
 }
 export function decodePayload(value: unknown): TagIdentity {
   if (typeof value !== 'string' || value.length === 0 || Buffer.byteLength(value, 'utf8') > 512) throw new BadRequestException('QR_INVALID_PAYLOAD');
@@ -32,6 +32,6 @@ export function decodePayload(value: unknown): TagIdentity {
   }
   if (v !== 1) throw new BadRequestException('QR_VERSION_UNSUPPORTED');
   const ref = identity(t, id);
-  if (typeof c !== 'string' || c !== checksum(ref.entityId)) throw new BadRequestException('QR_CHECKSUM_INVALID');
+  if (typeof c !== 'string' || c !== checksum(ref.entityType, ref.entityId)) throw new BadRequestException('QR_CHECKSUM_INVALID');
   return ref;
 }

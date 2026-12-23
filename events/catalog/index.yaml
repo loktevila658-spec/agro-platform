@@ -1223,6 +1223,117 @@ events:
         - correlationId
         - causationId
         - occurredAt
+  -
+    "name": "quality.sample.created"
+    "version": "1.0.0"
+    "producer": "quality"
+    "consumers": []
+    "schema":
+      "type": "object"
+      "additionalProperties": false
+      "properties":
+        "eventId":
+          "type": "string"
+        "entityId":
+          "type": "string"
+        "custodyEventId":
+          "type": "string"
+        "revision":
+          "type": "string"
+        "tenantId":
+          "type": "string"
+        "actorId":
+          "type": "string"
+        "correlationId":
+          "type": "string"
+        "causationId":
+          "type": "string"
+        "occurredAt":
+          "type": "string"
+      "required":
+        - "eventId"
+        - "entityId"
+        - "custodyEventId"
+        - "revision"
+        - "tenantId"
+        - "actorId"
+        - "correlationId"
+        - "causationId"
+        - "occurredAt"
+  -
+    "name": "quality.sample.custody.recorded"
+    "version": "1.0.0"
+    "producer": "quality"
+    "consumers": []
+    "schema":
+      "type": "object"
+      "additionalProperties": false
+      "properties":
+        "eventId":
+          "type": "string"
+        "entityId":
+          "type": "string"
+        "custodyEventId":
+          "type": "string"
+        "revision":
+          "type": "string"
+        "tenantId":
+          "type": "string"
+        "actorId":
+          "type": "string"
+        "correlationId":
+          "type": "string"
+        "causationId":
+          "type": "string"
+        "occurredAt":
+          "type": "string"
+      "required":
+        - "eventId"
+        - "entityId"
+        - "custodyEventId"
+        - "revision"
+        - "tenantId"
+        - "actorId"
+        - "correlationId"
+        - "causationId"
+        - "occurredAt"
+  -
+    "name": "quality.sample.received"
+    "version": "1.0.0"
+    "producer": "quality"
+    "consumers": []
+    "schema":
+      "type": "object"
+      "additionalProperties": false
+      "properties":
+        "eventId":
+          "type": "string"
+        "entityId":
+          "type": "string"
+        "custodyEventId":
+          "type": "string"
+        "revision":
+          "type": "string"
+        "tenantId":
+          "type": "string"
+        "actorId":
+          "type": "string"
+        "correlationId":
+          "type": "string"
+        "causationId":
+          "type": "string"
+        "occurredAt":
+          "type": "string"
+      "required":
+        - "eventId"
+        - "entityId"
+        - "custodyEventId"
+        - "revision"
+        - "tenantId"
+        - "actorId"
+        - "correlationId"
+        - "causationId"
+        - "occurredAt"
 sources:
   - DOC02
   - DOC10

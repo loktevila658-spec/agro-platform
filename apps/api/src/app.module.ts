@@ -1,3 +1,4 @@
+import {QualitySamplingModule} from './modules/quality/quality-sampling.module';
 import { RemoteSensingModule } from './modules/remote-sensing/remote-sensing.module';
 import { WeatherModule } from './modules/agronomy/providers/weather.module';
 import { ScoutingModule } from './modules/scouting/scouting.module';
@@ -27,7 +28,7 @@ import { EventsModule } from './modules/events/events.module';
 import { FilesModule } from './modules/files/files.module';
 
 @Module({
-  imports: [RemoteSensingModule,WeatherModule,ScoutingModule,AgronomyModule,IdentityTagsModule,OfflineGisModule,TasksModule,FarmModule, LandModule, GisModule, MasterDataModule, ReplicationModule, ProvidersModule, OneCModule, IntegrationsModule, OrgModule, IdentityModule, AuditModule, EventsModule, FilesModule, SyncModule],
+  imports: [QualitySamplingModule,RemoteSensingModule,WeatherModule,ScoutingModule,AgronomyModule,IdentityTagsModule,OfflineGisModule,TasksModule,FarmModule, LandModule, GisModule, MasterDataModule, ReplicationModule, ProvidersModule, OneCModule, IntegrationsModule, OrgModule, IdentityModule, AuditModule, EventsModule, FilesModule, SyncModule],
   controllers: [SchemaVersionController, ObservabilityController],
   providers: [
     SchemaVersionService,

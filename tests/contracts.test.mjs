@@ -49,6 +49,12 @@ test('OpenAPI contains the exact bootstrap and WP49-011 operation set', () => {
     '/v1/offline-gis/sources',
     '/v1/qr-codes',
     '/v1/qr/resolve',
+    '/v1/quality/samples',
+    '/v1/quality/samples/capture-contexts',
+    '/v1/quality/samples/{id}',
+    '/v1/quality/samples/{id}/commands/receivesample',
+    '/v1/quality/samples/{id}/commands/recordcustodyevent',
+    '/v1/quality/samples/{id}/history',
     '/v1/remote-sensing/anomalies',
     '/v1/remote-sensing/jobs',
     '/v1/remote-sensing/jobs/{id}',
@@ -110,6 +116,12 @@ test('OpenAPI contains the exact bootstrap and WP49-011 operation set', () => {
     {"method": "GET", "operationId": "offlineGisSources", "path": "/v1/offline-gis/sources"},
     {method:'POST',operationId:'qrCodeCreate',path:'/v1/qr-codes'},
     {method:'POST',operationId:'qrResolve',path:'/v1/qr/resolve'},
+    {"method":"POST","operationId":"qualitySampleCreate","path":"/v1/quality/samples"},
+    {"method":"GET","operationId":"qualitySamplingContexts","path":"/v1/quality/samples/capture-contexts"},
+    {"method":"GET","operationId":"qualitySampleRead","path":"/v1/quality/samples/{id}"},
+    {"method":"POST","operationId":"qualitySampleReceive","path":"/v1/quality/samples/{id}/commands/receivesample"},
+    {"method":"POST","operationId":"qualitySampleRecordCustodyEvent","path":"/v1/quality/samples/{id}/commands/recordcustodyevent"},
+    {"method":"GET","operationId":"qualitySampleHistory","path":"/v1/quality/samples/{id}/history"},
     {"method":"GET","operationId":"remoteAnomalyList","path":"/v1/remote-sensing/anomalies"},
     {"method":"POST","operationId":"remoteProcessingJobCreate","path":"/v1/remote-sensing/jobs"},
     {"method":"GET","operationId":"remoteProcessingJobRead","path":"/v1/remote-sensing/jobs/{id}"},
@@ -229,6 +241,10 @@ test('event catalog preserves WP49-011 organization events and appends the DOC19
     {"name":"remote_sensing.anomaly.detected","version":"1.0.0","producer":"remote-sensing"},
     {"name":"remote_sensing.scene.superseded","version":"1.0.0","producer":"remote-sensing"},
     {"name":"remote_sensing.job.created","version":"1.0.0","producer":"remote-sensing"},
+    {"name":"quality.sample.created","version":"1.0.0","producer":"quality"},
+    {"name":"quality.sample.custody.recorded","version":"1.0.0","producer":"quality"},
+    {"name":"quality.sample.received","version":"1.0.0","producer":"quality"},
+
 
   ]);
 });

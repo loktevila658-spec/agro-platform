@@ -75,7 +75,7 @@ test('baseline, organization, identity, and audit framework migrations are order
   const migrations = await discoverMigrations(
     new URL('../migrations', import.meta.url),
   );
-  assert.deepEqual(migrations.map(({ version }) => version), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]);
+  assert.deepEqual(migrations.map(({ version }) => version), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]);
   assert.match(migrations[0].sql, /CREATE EXTENSION IF NOT EXISTS postgis/i);
   assert.doesNotMatch(
     migrations[0].sql,
@@ -191,4 +191,14 @@ test('remote sensing schema isolates derived observation data and immutable line
  for(const table of ['profile','scene','job','job_state','result','anomaly','correction','audit','command_idempotency','outbox_event'])assert.match(sql,new RegExp('CREATE TABLE remote_sensing\\.'+table));
  assert.match(sql,/REMOTE_SENSING_IMMUTABLE/);assert.match(sql,/UNIQUE\(tenant_id,job_id\)/);assert.match(sql,/geometry\(MultiPolygon,4326\)/);
  assert.doesNotMatch(sql,/(?:INSERT INTO|UPDATE|DELETE FROM) (?:farm|gis|org|weather)\./i);
+});
+
+
+test('approved Quality sampling migration keeps immutable canonical identity/custody and narrow context',async()=>{
+ const migrations=await discoverMigrations(new URL('../migrations',import.meta.url));
+ const sql=migrations.find(m=>m.version===23).sql;
+ for(const table of ['sampling_profile','sample','sample_head','custody_event','command_receipt','audit','outbox_event'])assert.match(sql,new RegExp('CREATE TABLE quality\\.'+table+'\\b'));
+ assert.match(sql,/SOIL.*PLANT/);assert.match(sql,/QUALITY_IMMUTABLE_PROVENANCE/);assert.match(sql,/QUALITY_IDENTITY_IMMUTABLE/);
+ assert.match(sql,/UNIQUE\(tenant_id,sample_id,version\)/);assert.match(sql,/QualitySample/);
+ assert.doesNotMatch(sql,/CREATE TABLE quality\.(?:lab_order|result|disposition|hold)\b/i);
 });
