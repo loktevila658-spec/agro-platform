@@ -28,7 +28,8 @@ export class QualitySamplingService implements QualitySamplingContract {
  async current(tx:PoolClient,a:SyncActor,c:SyncCommand){const row=await this.repository.row(tx,a.tenantId,c.aggregate.id);return row?sampleProjection(row):{};}
  private async field(tx:PoolClient,a:SyncActor,d:SampleData){const actor={tenantId:a.tenantId,subjectId:a.userId};await this.farm.planningReferenceInTransaction(tx,actor,d.fieldSeasonId,'FIELD_SEASON');const field=await this.farm.scoutingReferenceInTransaction(tx,actor,d.fieldSeasonId);if(field.organizationId!==d.organizationId)fail();const geometry=field.geometryProvenance as Record<string,unknown>|null;
  if(d.planned&&!geometry)throw new BadRequestException('QUALITY_GEOMETRY_REQUIRED');
- return {fieldSeason:field,...(geometry?{geometry:await this.gis.remoteSensingVersionInTransaction(tx,actor,String(geometry.id))}:{})};}
+ const g=geometry?await this.gis.remoteSensingVersionInTransaction(tx,actor,String(geometry.id)):undefined;
+ return {fieldSeason:field,...(g?{geometry:{id:g.id,revision:g.revision,source:g.source,effectiveAt:g.effectiveAt}}:{})};}
  private async unit(tx:PoolClient,a:SyncActor,d:SampleData,key:'quantity'|'depth',units:string[]){const value=d[key];if(!value)return undefined;if(!units.includes(value.uom))fail();const ref=await this.master.planningReferenceInTransaction(tx,{tenantId:a.tenantId,subjectId:a.userId},'UnitOfMeasure',value.uom,d.organizationId);if((value.value.split('.')[1]?.length??0)>Number(ref.precision))fail();return ref;}
  private async offlinePlan(tx:PoolClient,a:SyncActor,c:SyncCommand,d:SampleData){
  if(c.offlineAuthId==='online')return undefined;
