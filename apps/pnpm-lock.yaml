@@ -87,7 +87,15 @@ importers:
         specifier: 19.1.9
         version: 19.1.9(@types/react@19.1.12)
 
-  workers: {}
+  workers:
+    dependencies:
+      pg:
+        specifier: 8.16.3
+        version: 8.16.3
+    devDependencies:
+      '@types/pg':
+        specifier: 8.15.5
+        version: 8.15.5
 
 packages:
 

@@ -1043,6 +1043,186 @@ events:
         - causationId
         - occurredAt
 
+  - name: remote_sensing.scene.registered
+    version: 1.0.0
+    producer: remote-sensing
+    consumers: []
+    schema:
+      type: object
+      additionalProperties: false
+      properties:
+        eventId:
+          type: string
+        entityId:
+          type: string
+        revisionId:
+          type: string
+        revision:
+          type: string
+        tenantId:
+          type: string
+        actorId:
+          type: string
+        correlationId:
+          type: string
+        causationId:
+          type: string
+        occurredAt:
+          type: string
+      required:
+        - eventId
+        - entityId
+        - revisionId
+        - revision
+        - tenantId
+        - actorId
+        - correlationId
+        - causationId
+        - occurredAt
+  - name: remote_sensing.index.processed
+    version: 1.0.0
+    producer: remote-sensing
+    consumers: []
+    schema:
+      type: object
+      additionalProperties: false
+      properties:
+        eventId:
+          type: string
+        entityId:
+          type: string
+        revisionId:
+          type: string
+        revision:
+          type: string
+        tenantId:
+          type: string
+        actorId:
+          type: string
+        correlationId:
+          type: string
+        causationId:
+          type: string
+        occurredAt:
+          type: string
+      required:
+        - eventId
+        - entityId
+        - revisionId
+        - revision
+        - tenantId
+        - actorId
+        - correlationId
+        - causationId
+        - occurredAt
+  - name: remote_sensing.anomaly.detected
+    version: 1.0.0
+    producer: remote-sensing
+    consumers: []
+    schema:
+      type: object
+      additionalProperties: false
+      properties:
+        eventId:
+          type: string
+        entityId:
+          type: string
+        revisionId:
+          type: string
+        revision:
+          type: string
+        tenantId:
+          type: string
+        actorId:
+          type: string
+        correlationId:
+          type: string
+        causationId:
+          type: string
+        occurredAt:
+          type: string
+      required:
+        - eventId
+        - entityId
+        - revisionId
+        - revision
+        - tenantId
+        - actorId
+        - correlationId
+        - causationId
+        - occurredAt
+  - name: remote_sensing.scene.superseded
+    version: 1.0.0
+    producer: remote-sensing
+    consumers: []
+    schema:
+      type: object
+      additionalProperties: false
+      properties:
+        eventId:
+          type: string
+        entityId:
+          type: string
+        revisionId:
+          type: string
+        revision:
+          type: string
+        tenantId:
+          type: string
+        actorId:
+          type: string
+        correlationId:
+          type: string
+        causationId:
+          type: string
+        occurredAt:
+          type: string
+      required:
+        - eventId
+        - entityId
+        - revisionId
+        - revision
+        - tenantId
+        - actorId
+        - correlationId
+        - causationId
+        - occurredAt
+  - name: remote_sensing.job.created
+    version: 1.0.0
+    producer: remote-sensing
+    consumers: []
+    schema:
+      type: object
+      additionalProperties: false
+      properties:
+        eventId:
+          type: string
+        entityId:
+          type: string
+        revisionId:
+          type: string
+        revision:
+          type: string
+        tenantId:
+          type: string
+        actorId:
+          type: string
+        correlationId:
+          type: string
+        causationId:
+          type: string
+        occurredAt:
+          type: string
+      required:
+        - eventId
+        - entityId
+        - revisionId
+        - revision
+        - tenantId
+        - actorId
+        - correlationId
+        - causationId
+        - occurredAt
 sources:
   - DOC02
   - DOC10

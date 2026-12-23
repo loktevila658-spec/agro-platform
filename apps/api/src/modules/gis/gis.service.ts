@@ -93,6 +93,11 @@ export class GisService implements OnModuleDestroy {
  }
  /** Resolve an approved effective operational version through the geometry owner. */
  /** Exact approved pinned geometry, versioned weather sampling; no canonical geometry mutation. */
+ async remoteSensingVersionInTransaction(tx:PoolClient,actor:GisActor,versionId:string):Promise<Record<string,unknown>>{
+  // Pinned historical approved seasonal geometry is retained, never silently refreshed.
+  const result=await this.offlineVersionInTransaction(tx,Object.freeze({...actor}),versionId,0);
+  return {id:result.id,revision:result.revision,source:result.source,geometry:result.geometry,bounds:result.bounds,effectiveAt:result.effective_at instanceof Date?result.effective_at.toISOString():result.effective_at};
+ }
  async weatherCentroidInTransaction(tx:PoolClient,actor:GisActor,versionId:string):Promise<{point:[number,number];geometryVersionId:string;method:string}>{
   actor=Object.freeze({...actor});await this.registry.authorize(actor,'gis.read');id(versionId);
   const r=await tx.query(`SELECT ST_X(ST_Centroid(v.geometry)) AS longitude,ST_Y(ST_Centroid(v.geometry)) AS latitude FROM gis.geometry_version v WHERE v.tenant_id=$1 AND v.id=$2 AND EXISTS(SELECT 1 FROM gis.geometry_decision d WHERE d.tenant_id=v.tenant_id AND d.version_id=v.id AND d.status='APPROVED')`,[actor.tenantId,versionId]);

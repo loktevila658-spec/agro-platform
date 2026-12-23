@@ -8,6 +8,9 @@ RUN cd apps && pnpm install --no-frozen-lockfile
 RUN cd apps && pnpm --filter @agroplatform/workers build
 
 FROM node:22-alpine
-WORKDIR /app
+RUN apk add --no-cache py3-gdal
+WORKDIR /workspace/apps/workers
+COPY --from=build /workspace/apps/node_modules ../node_modules
+COPY --from=build /workspace/apps/workers/node_modules ./node_modules
 COPY --from=build /workspace/apps/workers/dist ./dist
 CMD ["node", "dist/main.js"]

@@ -477,6 +477,51 @@ export interface RefreshRequest {
   readonly refreshToken: string;
 }
 
+export interface RemoteSensingCatalog {
+  readonly scenes: readonly RemoteSensingRecord[];
+  readonly status: string;
+}
+
+export interface RemoteSensingCommand {
+  readonly causationId: string;
+  readonly correlationId: string;
+  readonly idempotencyKey: string;
+}
+
+export interface RemoteSensingCorrectRequest {
+  readonly command: RemoteSensingCommand;
+  readonly input: Readonly<Record<string, unknown>>;
+}
+
+export interface RemoteSensingJob {
+  readonly id: string;
+  readonly status?: string;
+}
+
+export interface RemoteSensingList {
+  readonly items: readonly RemoteSensingRecord[];
+  readonly truncated: boolean;
+}
+
+export interface RemoteSensingProcessRequest {
+  readonly command: RemoteSensingCommand;
+  readonly input: Readonly<Record<string, unknown>>;
+}
+
+export interface RemoteSensingRecord {
+  readonly context?: Readonly<Record<string, unknown>>;
+  readonly currentFreshness?: Readonly<Record<string, unknown>>;
+  readonly data?: Readonly<Record<string, unknown>>;
+  readonly id: string;
+  readonly profile?: Readonly<Record<string, unknown>>;
+  readonly snapshot?: Readonly<Record<string, unknown>>;
+}
+
+export interface RemoteSensingSearchRequest {
+  readonly command: RemoteSensingCommand;
+  readonly input: Readonly<Record<string, unknown>>;
+}
+
 export interface RevocationResponse {
   readonly revoked: boolean;
 }
@@ -2247,6 +2292,256 @@ export const EVENT_DEFINITIONS: readonly EventDefinition[] = [
         "occurredAt"
       ]
     }
+  },
+  {
+    "name": "remote_sensing.scene.registered",
+    "version": "1.0.0",
+    "producer": "remote-sensing",
+    "consumers": [],
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "revisionId": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "tenantId": {
+          "type": "string"
+        },
+        "actorId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "causationId": {
+          "type": "string"
+        },
+        "occurredAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "eventId",
+        "entityId",
+        "revisionId",
+        "revision",
+        "tenantId",
+        "actorId",
+        "correlationId",
+        "causationId",
+        "occurredAt"
+      ]
+    }
+  },
+  {
+    "name": "remote_sensing.index.processed",
+    "version": "1.0.0",
+    "producer": "remote-sensing",
+    "consumers": [],
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "revisionId": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "tenantId": {
+          "type": "string"
+        },
+        "actorId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "causationId": {
+          "type": "string"
+        },
+        "occurredAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "eventId",
+        "entityId",
+        "revisionId",
+        "revision",
+        "tenantId",
+        "actorId",
+        "correlationId",
+        "causationId",
+        "occurredAt"
+      ]
+    }
+  },
+  {
+    "name": "remote_sensing.anomaly.detected",
+    "version": "1.0.0",
+    "producer": "remote-sensing",
+    "consumers": [],
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "revisionId": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "tenantId": {
+          "type": "string"
+        },
+        "actorId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "causationId": {
+          "type": "string"
+        },
+        "occurredAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "eventId",
+        "entityId",
+        "revisionId",
+        "revision",
+        "tenantId",
+        "actorId",
+        "correlationId",
+        "causationId",
+        "occurredAt"
+      ]
+    }
+  },
+  {
+    "name": "remote_sensing.scene.superseded",
+    "version": "1.0.0",
+    "producer": "remote-sensing",
+    "consumers": [],
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "revisionId": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "tenantId": {
+          "type": "string"
+        },
+        "actorId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "causationId": {
+          "type": "string"
+        },
+        "occurredAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "eventId",
+        "entityId",
+        "revisionId",
+        "revision",
+        "tenantId",
+        "actorId",
+        "correlationId",
+        "causationId",
+        "occurredAt"
+      ]
+    }
+  },
+  {
+    "name": "remote_sensing.job.created",
+    "version": "1.0.0",
+    "producer": "remote-sensing",
+    "consumers": [],
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "revisionId": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "tenantId": {
+          "type": "string"
+        },
+        "actorId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string"
+        },
+        "causationId": {
+          "type": "string"
+        },
+        "occurredAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "eventId",
+        "entityId",
+        "revisionId",
+        "revision",
+        "tenantId",
+        "actorId",
+        "correlationId",
+        "causationId",
+        "occurredAt"
+      ]
+    }
   }
 ];
 
@@ -2670,6 +2965,83 @@ export class AgroPlatformApiClient {
     const response = await this.transport(url.toString(), { method: 'POST', headers, body: requestBody });
     if (!response.ok) throw new Error(`qrResolve failed with HTTP ${response.status}`);
     return await response.json() as QrResolution;
+  }
+
+  async remoteAnomalyList(fieldSeasonId: string, organizationId: string, authorization: string): Promise<RemoteSensingList> {
+    const url = new URL(`${this.baseUrl}/v1/remote-sensing/anomalies`);
+    if (fieldSeasonId !== undefined) url.searchParams.set("fieldSeasonId", String(fieldSeasonId));
+    if (organizationId !== undefined) url.searchParams.set("organizationId", String(organizationId));
+    const headers: Record<string, string> = {};
+    if (authorization !== undefined) headers["Authorization"] = String(authorization);
+    const response = await this.transport(url.toString(), { method: 'GET', headers });
+    if (!response.ok) throw new Error(`remoteAnomalyList failed with HTTP ${response.status}`);
+    return await response.json() as RemoteSensingList;
+  }
+
+  async remoteProcessingJobCreate(authorization: string, body: RemoteSensingProcessRequest): Promise<RemoteSensingJob> {
+    const url = new URL(`${this.baseUrl}/v1/remote-sensing/jobs`);
+    const headers: Record<string, string> = {};
+    if (authorization !== undefined) headers["Authorization"] = String(authorization);
+    headers['Content-Type'] = 'application/json';
+    const requestBody = JSON.stringify(body);
+    const response = await this.transport(url.toString(), { method: 'POST', headers, body: requestBody });
+    if (!response.ok) throw new Error(`remoteProcessingJobCreate failed with HTTP ${response.status}`);
+    return await response.json() as RemoteSensingJob;
+  }
+
+  async remoteProcessingJobRead(id: string, fieldSeasonId: string, organizationId: string, authorization: string): Promise<RemoteSensingList> {
+    const url = new URL(`${this.baseUrl}/v1/remote-sensing/jobs/${encodeURIComponent(String(id))}`);
+    if (fieldSeasonId !== undefined) url.searchParams.set("fieldSeasonId", String(fieldSeasonId));
+    if (organizationId !== undefined) url.searchParams.set("organizationId", String(organizationId));
+    const headers: Record<string, string> = {};
+    if (authorization !== undefined) headers["Authorization"] = String(authorization);
+    const response = await this.transport(url.toString(), { method: 'GET', headers });
+    if (!response.ok) throw new Error(`remoteProcessingJobRead failed with HTTP ${response.status}`);
+    return await response.json() as RemoteSensingList;
+  }
+
+  async remoteSceneList(fieldSeasonId: string, organizationId: string, authorization: string): Promise<RemoteSensingList> {
+    const url = new URL(`${this.baseUrl}/v1/remote-sensing/scenes`);
+    if (fieldSeasonId !== undefined) url.searchParams.set("fieldSeasonId", String(fieldSeasonId));
+    if (organizationId !== undefined) url.searchParams.set("organizationId", String(organizationId));
+    const headers: Record<string, string> = {};
+    if (authorization !== undefined) headers["Authorization"] = String(authorization);
+    const response = await this.transport(url.toString(), { method: 'GET', headers });
+    if (!response.ok) throw new Error(`remoteSceneList failed with HTTP ${response.status}`);
+    return await response.json() as RemoteSensingList;
+  }
+
+  async remoteSceneCorrect(authorization: string, body: RemoteSensingCorrectRequest): Promise<RemoteSensingJob> {
+    const url = new URL(`${this.baseUrl}/v1/remote-sensing/scenes/corrections`);
+    const headers: Record<string, string> = {};
+    if (authorization !== undefined) headers["Authorization"] = String(authorization);
+    headers['Content-Type'] = 'application/json';
+    const requestBody = JSON.stringify(body);
+    const response = await this.transport(url.toString(), { method: 'POST', headers, body: requestBody });
+    if (!response.ok) throw new Error(`remoteSceneCorrect failed with HTTP ${response.status}`);
+    return await response.json() as RemoteSensingJob;
+  }
+
+  async remoteSceneSearch(authorization: string, body: RemoteSensingSearchRequest): Promise<RemoteSensingCatalog> {
+    const url = new URL(`${this.baseUrl}/v1/remote-sensing/scenes/search`);
+    const headers: Record<string, string> = {};
+    if (authorization !== undefined) headers["Authorization"] = String(authorization);
+    headers['Content-Type'] = 'application/json';
+    const requestBody = JSON.stringify(body);
+    const response = await this.transport(url.toString(), { method: 'POST', headers, body: requestBody });
+    if (!response.ok) throw new Error(`remoteSceneSearch failed with HTTP ${response.status}`);
+    return await response.json() as RemoteSensingCatalog;
+  }
+
+  async remoteSeriesGet(fieldSeasonId: string, organizationId: string, authorization: string): Promise<RemoteSensingList> {
+    const url = new URL(`${this.baseUrl}/v1/remote-sensing/series`);
+    if (fieldSeasonId !== undefined) url.searchParams.set("fieldSeasonId", String(fieldSeasonId));
+    if (organizationId !== undefined) url.searchParams.set("organizationId", String(organizationId));
+    const headers: Record<string, string> = {};
+    if (authorization !== undefined) headers["Authorization"] = String(authorization);
+    const response = await this.transport(url.toString(), { method: 'GET', headers });
+    if (!response.ok) throw new Error(`remoteSeriesGet failed with HTTP ${response.status}`);
+    return await response.json() as RemoteSensingList;
   }
 
   async scoutingList(organizationId: string, authorization: string, after?: string): Promise<ScoutingList> {

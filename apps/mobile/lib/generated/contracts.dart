@@ -1534,6 +1534,157 @@ class RefreshRequest {
   final String refreshToken;
 }
 
+class RemoteSensingCatalog {
+  const RemoteSensingCatalog({
+    required this.scenes,
+    required this.status,
+  });
+
+  factory RemoteSensingCatalog.fromJson(Map<String, Object?> json) => RemoteSensingCatalog(
+        scenes: (json['scenes'] as List<Object?>).map((item) => RemoteSensingRecord.fromJson(Map<String, Object?>.from(item as Map))).toList(growable: false),
+        status: json['status'] as String,
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{'scenes': scenes, 'status': status};
+
+  final List<RemoteSensingRecord> scenes;
+  final String status;
+}
+
+class RemoteSensingCommand {
+  const RemoteSensingCommand({
+    required this.causationId,
+    required this.correlationId,
+    required this.idempotencyKey,
+  });
+
+  factory RemoteSensingCommand.fromJson(Map<String, Object?> json) => RemoteSensingCommand(
+        causationId: json['causationId'] as String,
+        correlationId: json['correlationId'] as String,
+        idempotencyKey: json['idempotencyKey'] as String,
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{'causationId': causationId, 'correlationId': correlationId, 'idempotencyKey': idempotencyKey};
+
+  final String causationId;
+  final String correlationId;
+  final String idempotencyKey;
+}
+
+class RemoteSensingCorrectRequest {
+  const RemoteSensingCorrectRequest({
+    required this.command,
+    required this.input,
+  });
+
+  factory RemoteSensingCorrectRequest.fromJson(Map<String, Object?> json) => RemoteSensingCorrectRequest(
+        command: RemoteSensingCommand.fromJson(Map<String, Object?>.from(json['command'] as Map)),
+        input: json['input'] as Map<String, Object?>,
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{'command': command, 'input': input};
+
+  final RemoteSensingCommand command;
+  final Map<String, Object?> input;
+}
+
+class RemoteSensingJob {
+  const RemoteSensingJob({
+    required this.id,
+    this.status,
+  });
+
+  factory RemoteSensingJob.fromJson(Map<String, Object?> json) => RemoteSensingJob(
+        id: json['id'] as String,
+        status: json['status'] == null ? null : json['status'] as String,
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{'id': id, if (status != null) 'status': status};
+
+  final String id;
+  final String? status;
+}
+
+class RemoteSensingList {
+  const RemoteSensingList({
+    required this.items,
+    required this.truncated,
+  });
+
+  factory RemoteSensingList.fromJson(Map<String, Object?> json) => RemoteSensingList(
+        items: (json['items'] as List<Object?>).map((item) => RemoteSensingRecord.fromJson(Map<String, Object?>.from(item as Map))).toList(growable: false),
+        truncated: json['truncated'] as bool,
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{'items': items, 'truncated': truncated};
+
+  final List<RemoteSensingRecord> items;
+  final bool truncated;
+}
+
+class RemoteSensingProcessRequest {
+  const RemoteSensingProcessRequest({
+    required this.command,
+    required this.input,
+  });
+
+  factory RemoteSensingProcessRequest.fromJson(Map<String, Object?> json) => RemoteSensingProcessRequest(
+        command: RemoteSensingCommand.fromJson(Map<String, Object?>.from(json['command'] as Map)),
+        input: json['input'] as Map<String, Object?>,
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{'command': command, 'input': input};
+
+  final RemoteSensingCommand command;
+  final Map<String, Object?> input;
+}
+
+class RemoteSensingRecord {
+  const RemoteSensingRecord({
+    this.context,
+    this.currentFreshness,
+    this.data,
+    required this.id,
+    this.profile,
+    this.snapshot,
+  });
+
+  factory RemoteSensingRecord.fromJson(Map<String, Object?> json) => RemoteSensingRecord(
+        context: json['context'] == null ? null : json['context'] as Map<String, Object?>,
+        currentFreshness: json['currentFreshness'] == null ? null : json['currentFreshness'] as Map<String, Object?>,
+        data: json['data'] == null ? null : json['data'] as Map<String, Object?>,
+        id: json['id'] as String,
+        profile: json['profile'] == null ? null : json['profile'] as Map<String, Object?>,
+        snapshot: json['snapshot'] == null ? null : json['snapshot'] as Map<String, Object?>,
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{if (context != null) 'context': context, if (currentFreshness != null) 'currentFreshness': currentFreshness, if (data != null) 'data': data, 'id': id, if (profile != null) 'profile': profile, if (snapshot != null) 'snapshot': snapshot};
+
+  final Map<String, Object?>? context;
+  final Map<String, Object?>? currentFreshness;
+  final Map<String, Object?>? data;
+  final String id;
+  final Map<String, Object?>? profile;
+  final Map<String, Object?>? snapshot;
+}
+
+class RemoteSensingSearchRequest {
+  const RemoteSensingSearchRequest({
+    required this.command,
+    required this.input,
+  });
+
+  factory RemoteSensingSearchRequest.fromJson(Map<String, Object?> json) => RemoteSensingSearchRequest(
+        command: RemoteSensingCommand.fromJson(Map<String, Object?>.from(json['command'] as Map)),
+        input: json['input'] as Map<String, Object?>,
+      );
+
+  Map<String, Object?> toJson() => <String, Object?>{'command': command, 'input': input};
+
+  final RemoteSensingCommand command;
+  final Map<String, Object?> input;
+}
+
 class RevocationResponse {
   const RevocationResponse({
     required this.revoked,
@@ -2868,6 +3019,41 @@ const List<EventDefinition> eventDefinitions = <EventDefinition>[
     producer: 'weather',
     consumers: <String>[],
     schema: <String, Object?>{'type': 'object', 'additionalProperties': false, 'properties': <String, Object?>{'eventId': <String, Object?>{'type': 'string'}, 'entityId': <String, Object?>{'type': 'string'}, 'revisionId': <String, Object?>{'type': 'string'}, 'revision': <String, Object?>{'type': 'string'}, 'tenantId': <String, Object?>{'type': 'string'}, 'actorId': <String, Object?>{'type': 'string'}, 'correlationId': <String, Object?>{'type': 'string'}, 'causationId': <String, Object?>{'type': 'string'}, 'occurredAt': <String, Object?>{'type': 'string'}}, 'required': <Object?>['eventId', 'entityId', 'revisionId', 'revision', 'tenantId', 'actorId', 'correlationId', 'causationId', 'occurredAt']},
+  ),
+  EventDefinition(
+    name: 'remote_sensing.scene.registered',
+    version: '1.0.0',
+    producer: 'remote-sensing',
+    consumers: <String>[],
+    schema: <String, Object?>{'type': 'object', 'additionalProperties': false, 'properties': <String, Object?>{'eventId': <String, Object?>{'type': 'string'}, 'entityId': <String, Object?>{'type': 'string'}, 'revisionId': <String, Object?>{'type': 'string'}, 'revision': <String, Object?>{'type': 'string'}, 'tenantId': <String, Object?>{'type': 'string'}, 'actorId': <String, Object?>{'type': 'string'}, 'correlationId': <String, Object?>{'type': 'string'}, 'causationId': <String, Object?>{'type': 'string'}, 'occurredAt': <String, Object?>{'type': 'string'}}, 'required': <Object?>['eventId', 'entityId', 'revisionId', 'revision', 'tenantId', 'actorId', 'correlationId', 'causationId', 'occurredAt']},
+  ),
+  EventDefinition(
+    name: 'remote_sensing.index.processed',
+    version: '1.0.0',
+    producer: 'remote-sensing',
+    consumers: <String>[],
+    schema: <String, Object?>{'type': 'object', 'additionalProperties': false, 'properties': <String, Object?>{'eventId': <String, Object?>{'type': 'string'}, 'entityId': <String, Object?>{'type': 'string'}, 'revisionId': <String, Object?>{'type': 'string'}, 'revision': <String, Object?>{'type': 'string'}, 'tenantId': <String, Object?>{'type': 'string'}, 'actorId': <String, Object?>{'type': 'string'}, 'correlationId': <String, Object?>{'type': 'string'}, 'causationId': <String, Object?>{'type': 'string'}, 'occurredAt': <String, Object?>{'type': 'string'}}, 'required': <Object?>['eventId', 'entityId', 'revisionId', 'revision', 'tenantId', 'actorId', 'correlationId', 'causationId', 'occurredAt']},
+  ),
+  EventDefinition(
+    name: 'remote_sensing.anomaly.detected',
+    version: '1.0.0',
+    producer: 'remote-sensing',
+    consumers: <String>[],
+    schema: <String, Object?>{'type': 'object', 'additionalProperties': false, 'properties': <String, Object?>{'eventId': <String, Object?>{'type': 'string'}, 'entityId': <String, Object?>{'type': 'string'}, 'revisionId': <String, Object?>{'type': 'string'}, 'revision': <String, Object?>{'type': 'string'}, 'tenantId': <String, Object?>{'type': 'string'}, 'actorId': <String, Object?>{'type': 'string'}, 'correlationId': <String, Object?>{'type': 'string'}, 'causationId': <String, Object?>{'type': 'string'}, 'occurredAt': <String, Object?>{'type': 'string'}}, 'required': <Object?>['eventId', 'entityId', 'revisionId', 'revision', 'tenantId', 'actorId', 'correlationId', 'causationId', 'occurredAt']},
+  ),
+  EventDefinition(
+    name: 'remote_sensing.scene.superseded',
+    version: '1.0.0',
+    producer: 'remote-sensing',
+    consumers: <String>[],
+    schema: <String, Object?>{'type': 'object', 'additionalProperties': false, 'properties': <String, Object?>{'eventId': <String, Object?>{'type': 'string'}, 'entityId': <String, Object?>{'type': 'string'}, 'revisionId': <String, Object?>{'type': 'string'}, 'revision': <String, Object?>{'type': 'string'}, 'tenantId': <String, Object?>{'type': 'string'}, 'actorId': <String, Object?>{'type': 'string'}, 'correlationId': <String, Object?>{'type': 'string'}, 'causationId': <String, Object?>{'type': 'string'}, 'occurredAt': <String, Object?>{'type': 'string'}}, 'required': <Object?>['eventId', 'entityId', 'revisionId', 'revision', 'tenantId', 'actorId', 'correlationId', 'causationId', 'occurredAt']},
+  ),
+  EventDefinition(
+    name: 'remote_sensing.job.created',
+    version: '1.0.0',
+    producer: 'remote-sensing',
+    consumers: <String>[],
+    schema: <String, Object?>{'type': 'object', 'additionalProperties': false, 'properties': <String, Object?>{'eventId': <String, Object?>{'type': 'string'}, 'entityId': <String, Object?>{'type': 'string'}, 'revisionId': <String, Object?>{'type': 'string'}, 'revision': <String, Object?>{'type': 'string'}, 'tenantId': <String, Object?>{'type': 'string'}, 'actorId': <String, Object?>{'type': 'string'}, 'correlationId': <String, Object?>{'type': 'string'}, 'causationId': <String, Object?>{'type': 'string'}, 'occurredAt': <String, Object?>{'type': 'string'}}, 'required': <Object?>['eventId', 'entityId', 'revisionId', 'revision', 'tenantId', 'actorId', 'correlationId', 'causationId', 'occurredAt']},
   )
 ];
 
@@ -3168,6 +3354,55 @@ class AgroPlatformApiClient {
     if (send == null) throw StateError('requestTransport is required for qrResolve');
     final json = await send(baseUri.resolve('/v1/qr/resolve'), 'POST', headers: <String, String>{if (authorization != null) 'Authorization': authorization, 'Content-Type': 'application/json'}, body: jsonEncode(body.toJson()));
     return QrResolution.fromJson(json);
+  }
+
+  Future<RemoteSensingList> remoteAnomalyList({required String fieldSeasonId, required String organizationId, required String authorization}) async {
+    final send = requestTransport;
+    if (send == null) throw StateError('requestTransport is required for remoteAnomalyList');
+    final json = await send(baseUri.resolve('/v1/remote-sensing/anomalies').replace(queryParameters: <String, String>{if (fieldSeasonId != null) 'fieldSeasonId': fieldSeasonId!.toString(), if (organizationId != null) 'organizationId': organizationId!.toString()}), 'GET', headers: <String, String>{if (authorization != null) 'Authorization': authorization}, body: null);
+    return RemoteSensingList.fromJson(json);
+  }
+
+  Future<RemoteSensingJob> remoteProcessingJobCreate({required String authorization, required RemoteSensingProcessRequest body}) async {
+    final send = requestTransport;
+    if (send == null) throw StateError('requestTransport is required for remoteProcessingJobCreate');
+    final json = await send(baseUri.resolve('/v1/remote-sensing/jobs'), 'POST', headers: <String, String>{if (authorization != null) 'Authorization': authorization, 'Content-Type': 'application/json'}, body: jsonEncode(body.toJson()));
+    return RemoteSensingJob.fromJson(json);
+  }
+
+  Future<RemoteSensingList> remoteProcessingJobRead({required String id, required String fieldSeasonId, required String organizationId, required String authorization}) async {
+    final send = requestTransport;
+    if (send == null) throw StateError('requestTransport is required for remoteProcessingJobRead');
+    final json = await send(baseUri.resolve('/v1/remote-sensing/jobs/' + Uri.encodeComponent(id) + '').replace(queryParameters: <String, String>{if (fieldSeasonId != null) 'fieldSeasonId': fieldSeasonId!.toString(), if (organizationId != null) 'organizationId': organizationId!.toString()}), 'GET', headers: <String, String>{if (authorization != null) 'Authorization': authorization}, body: null);
+    return RemoteSensingList.fromJson(json);
+  }
+
+  Future<RemoteSensingList> remoteSceneList({required String fieldSeasonId, required String organizationId, required String authorization}) async {
+    final send = requestTransport;
+    if (send == null) throw StateError('requestTransport is required for remoteSceneList');
+    final json = await send(baseUri.resolve('/v1/remote-sensing/scenes').replace(queryParameters: <String, String>{if (fieldSeasonId != null) 'fieldSeasonId': fieldSeasonId!.toString(), if (organizationId != null) 'organizationId': organizationId!.toString()}), 'GET', headers: <String, String>{if (authorization != null) 'Authorization': authorization}, body: null);
+    return RemoteSensingList.fromJson(json);
+  }
+
+  Future<RemoteSensingJob> remoteSceneCorrect({required String authorization, required RemoteSensingCorrectRequest body}) async {
+    final send = requestTransport;
+    if (send == null) throw StateError('requestTransport is required for remoteSceneCorrect');
+    final json = await send(baseUri.resolve('/v1/remote-sensing/scenes/corrections'), 'POST', headers: <String, String>{if (authorization != null) 'Authorization': authorization, 'Content-Type': 'application/json'}, body: jsonEncode(body.toJson()));
+    return RemoteSensingJob.fromJson(json);
+  }
+
+  Future<RemoteSensingCatalog> remoteSceneSearch({required String authorization, required RemoteSensingSearchRequest body}) async {
+    final send = requestTransport;
+    if (send == null) throw StateError('requestTransport is required for remoteSceneSearch');
+    final json = await send(baseUri.resolve('/v1/remote-sensing/scenes/search'), 'POST', headers: <String, String>{if (authorization != null) 'Authorization': authorization, 'Content-Type': 'application/json'}, body: jsonEncode(body.toJson()));
+    return RemoteSensingCatalog.fromJson(json);
+  }
+
+  Future<RemoteSensingList> remoteSeriesGet({required String fieldSeasonId, required String organizationId, required String authorization}) async {
+    final send = requestTransport;
+    if (send == null) throw StateError('requestTransport is required for remoteSeriesGet');
+    final json = await send(baseUri.resolve('/v1/remote-sensing/series').replace(queryParameters: <String, String>{if (fieldSeasonId != null) 'fieldSeasonId': fieldSeasonId!.toString(), if (organizationId != null) 'organizationId': organizationId!.toString()}), 'GET', headers: <String, String>{if (authorization != null) 'Authorization': authorization}, body: null);
+    return RemoteSensingList.fromJson(json);
   }
 
   Future<ScoutingList> scoutingList({String? after, required String organizationId, required String authorization}) async {

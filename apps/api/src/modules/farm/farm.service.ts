@@ -165,6 +165,10 @@ export class FarmService implements OnModuleDestroy {
   return {id:row.id,organizationId:row.organization_id,revisionId:row.current_revision_id,seasonId:row.season_id??row.id,seasonRevisionId:row.season_revision_id??row.current_revision_id,...(row.field_revision_id?{fieldRevisionId:row.field_revision_id}:{}),...(row.field_metadata?.siteId?{siteId:row.field_metadata.siteId}:{}),...(kind==='SEASON'?{year:row.metadata.year}:{})};
  }
  /** Weather binds exact seasonal owner revisions; never writes Farm from evidence. */
+ async remoteSensingReferenceInTransaction(tx:PoolClient,actor:FarmActor,fieldSeasonId:string):Promise<Record<string,unknown>>{
+  const a=Object.freeze({...actor});await this.planningReferenceInTransaction(tx,a,fieldSeasonId,'FIELD_SEASON');
+  return this.weatherReferenceInTransaction(tx,a,fieldSeasonId);
+ }
  async weatherReferenceInTransaction(tx:PoolClient,actor:FarmActor,fieldSeasonId:string):Promise<Record<string,unknown>>{
   actor=Object.freeze({...actor});await this.registry.authorize(actor,'field.read');id(fieldSeasonId);
   const r=await tx.query(`SELECT fs.id AS "fieldSeasonId",fs.organization_id AS "organizationId",e.current_revision_id AS "revisionId",fs.field_id AS "fieldId",fs.season_id AS "seasonId",fs.field_revision_id AS "fieldRevisionId",fs.season_revision_id AS "seasonRevisionId",fr.geometry_provenance AS "geometryProvenance",fr.metadata->>'siteId' AS "siteId",sr.metadata->>'startDate' AS "startDate",sr.metadata->>'endDate' AS "endDate"
